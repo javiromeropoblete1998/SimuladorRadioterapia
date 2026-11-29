@@ -288,8 +288,8 @@
 
   .mode-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
     background: var(--bg-inner);
     padding: 4px;
     border-radius: 12px;
@@ -302,9 +302,9 @@
     background: transparent;
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.77rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    padding: 7px 8px;
+    padding: 7px 5px;
     border-radius: 9px;
     cursor: pointer;
     transition: all 0.16s ease;
@@ -313,40 +313,47 @@
   .mode-tab.active {
     background: var(--bg-card);
     color: var(--accent);
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
 
-  .team-input {
+  .team-input, .theme-select {
     width: 100%;
     padding: 9px 12px;
-    border-radius: 11px;
-    border: 1.5px solid var(--border-subtle);
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
     background: var(--bg-inner);
     color: var(--text-main);
     font-family: inherit;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
   }
 
-  .team-input:focus {
+  .team-input:focus, .theme-select:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .theme-select {
+    margin-top: 9px;
+    cursor: pointer;
   }
 
   .vs-players-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 7px;
   }
 
   .vs-input-wrap {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--bg-inner);
-    border: 1.5px solid var(--border-subtle);
+    gap: 7px;
+    padding: 7px 10px;
     border-radius: 11px;
-    padding: 6px 9px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-inner);
   }
 
   .vs-input-wrap input {
@@ -361,31 +368,16 @@
   }
 
   .dot-color {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
   }
 
-  .theme-select {
-    width: 100%;
-    padding: 9px 11px;
-    border-radius: 11px;
-    border: 1.5px solid var(--border-subtle);
-    background: var(--bg-inner);
-    color: var(--text-main);
-    font-family: inherit;
-    font-size: 0.82rem;
-    font-weight: 700;
-    outline: none;
-    cursor: pointer;
-    margin-top: 8px;
-  }
-
   .mix-panel {
-    margin-top: 8px;
-    padding: 9px;
-    border-radius: 12px;
+    margin-top: 9px;
+    padding: 10px 11px;
+    border-radius: 13px;
     background: var(--bg-inner);
     border: 1px solid var(--border-subtle);
   }
@@ -394,50 +386,37 @@
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-top: 6px;
+    margin-top: 7px;
   }
 
   .mix-pill {
     border: 1.5px solid var(--border-subtle);
     background: var(--bg-card);
-    color: var(--text-main);
-    border-radius: 9px;
-    padding: 4px 8px;
+    color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    transition: all 0.15s ease;
   }
 
   .mix-pill.on {
     border-color: var(--mc, var(--accent));
-    background: var(--accent-soft);
-  }
-
-  .voice-btn {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-card);
     color: var(--text-main);
-    border-radius: 8px;
-    padding: 3px 8px;
-    font-family: inherit;
-    font-size: 0.7rem;
-    font-weight: 700;
-    cursor: pointer;
+    background: var(--accent-soft);
   }
 
   .btn-next {
     width: 100%;
-    padding: 12px 16px;
-    border-radius: 13px;
     border: none;
+    border-radius: 14px;
+    padding: 11px 16px;
     background: linear-gradient(135deg, #0284c7, #0d9488);
-    color: #fff;
+    color: #ffffff;
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.45);
@@ -451,7 +430,7 @@
 
   .game-shell {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1060px;
     margin: auto auto 0 auto;
     display: flex;
     flex-direction: column;
@@ -461,77 +440,45 @@
 
   .hud-strip {
     pointer-events: auto;
-    background: var(--bg-glass);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
-    border: 1px solid var(--border-subtle);
-    border-radius: 18px;
-    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    box-shadow: var(--shadow-glass);
-  }
-
-  .scoreboard-row {
-    display: flex;
-    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
 
-  .player-pill {
+  .scoreboard-row, .metrics-row {
     display: flex;
     align-items: center;
     gap: 7px;
-    padding: 6px 11px;
-    border-radius: 11px;
-    background: var(--bg-inner);
+    flex-wrap: wrap;
+  }
+
+  .player-pill, .metric-chip {
+    background: var(--bg-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1.5px solid var(--border-subtle);
+    border-radius: 13px;
+    padding: 6px 11px;
     font-size: 0.78rem;
     font-weight: 700;
-    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: var(--shadow-glass);
   }
 
   .player-pill.active-turn {
-    border-color: var(--pcolor, #0284c7);
-    background: var(--accent-soft);
-    transform: scale(1.03);
-    box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.28);
-  }
-
-  .metrics-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 0.76rem;
-    font-weight: 700;
-  }
-
-  .metric-chip {
-    background: var(--bg-inner);
-    border: 1px solid var(--border-subtle);
-    padding: 5px 10px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .timer-pill {
-    min-width: 72px;
-    justify-content: center;
-    font-weight: 800;
-    color: var(--accent);
+    border-color: var(--pcolor, var(--accent));
+    background: var(--bg-card);
+    transform: translateY(-1px);
   }
 
   .timer-pill.danger {
+    border-color: #ef4444;
     color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.45);
-    animation: pulseDanger 0.7s infinite alternate;
+    animation: pulseDanger 0.9s infinite alternate;
   }
 
   @keyframes pulseDanger {
@@ -539,47 +486,38 @@
     to { transform: scale(1.05); }
   }
 
+  .dialogue-card {
+    pointer-events: auto;
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--turn-border, var(--border-subtle));
+    border-radius: 24px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-glass);
+  }
+
   .time-bar-track {
     width: 100%;
-    height: 8px;
-    background: rgba(148, 163, 184, 0.24);
+    height: 6px;
     border-radius: 999px;
+    background: var(--bg-inner);
     overflow: hidden;
-    margin-bottom: 10px;
+    margin-bottom: 11px;
   }
 
   .time-bar-fill {
     height: 100%;
-    width: 100%;
-    border-radius: 999px;
     background: linear-gradient(90deg, #0284c7, #10b981);
-    transition: width 0.35s linear, background 0.3s ease;
+    transition: width 0.35s linear;
   }
 
   .time-bar-fill.warn {
-    background: linear-gradient(90deg, #f59e0b, #ea580c);
+    background: #f59e0b;
   }
 
   .time-bar-fill.critical {
-    background: linear-gradient(90deg, #ef4444, #dc2626);
-    animation: barFlash 0.42s infinite alternate;
-  }
-
-  @keyframes barFlash {
-    from { opacity: 1; box-shadow: 0 0 12px rgba(239, 68, 68, 0.85); }
-    to { opacity: 0.42; box-shadow: 0 0 2px rgba(239, 68, 68, 0.2); }
-  }
-
-  .dialogue-card {
-    pointer-events: auto;
-    background: var(--bg-glass);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 2px solid var(--turn-color, var(--border-subtle));
-    border-radius: 22px;
-    padding: 16px 20px;
-    box-shadow: var(--shadow-glass);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    background: #ef4444;
   }
 
   .case-meta {
@@ -588,15 +526,15 @@
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .zone-badge {
+    color: #ffffff;
     font-size: 0.73rem;
     font-weight: 800;
     padding: 4px 10px;
     border-radius: 9px;
-    color: #fff;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -605,74 +543,177 @@
   .turn-banner {
     font-size: 0.78rem;
     font-weight: 800;
-    padding: 5px 12px;
-    border-radius: 10px;
-    background: var(--turn-color, var(--accent));
-    color: #ffffff;
-    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.25);
+    color: var(--turn-color, var(--accent));
   }
 
   .speaker-bubble {
-    background: var(--bg-inner);
+    background: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    border-radius: 15px;
-    padding: 12px 14px;
+    border-radius: 16px;
+    padding: 12px 15px;
     margin-bottom: 12px;
   }
 
   .speaker-name {
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: var(--accent);
-    margin-bottom: 4px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .voice-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-inner);
+    color: var(--text-main);
+    border-radius: 9px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .voice-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .case-text {
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 600;
     line-height: 1.48;
   }
 
   .options-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr 1fr;
     gap: 9px;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 720px) {
     .options-grid {
       grid-template-columns: 1fr;
     }
   }
 
   .opt-btn {
+    width: 100%;
     text-align: left;
     background: var(--bg-card);
     color: var(--text-main);
-    border: 1.5px solid var(--turn-border, var(--border-subtle));
-    border-radius: 14px;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 15px;
     padding: 11px 13px;
     font-family: inherit;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    line-height: 1.38;
-    cursor: pointer;
+    line-height: 1.36;
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    transition: all 0.16s ease;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
   }
 
   .opt-btn:hover:not(:disabled) {
-    border-color: var(--turn-color, var(--accent));
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.25);
+    border-color: var(--turn-color, var(--accent));
+    background: var(--accent-soft);
   }
 
   .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .room-code-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 13px;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    border: 1.5px dashed var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .room-code-digits {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+  }
+
+  .connected-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .connected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+
+  .student-pad {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+    pointer-events: auto;
+  }
+
+  .student-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    margin: 14px 0;
+  }
+
+  .student-btn {
+    border: none;
+    border-radius: 20px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.25);
+    transition: transform 0.14s ease, opacity 0.14s ease;
+  }
+
+  .student-btn:active {
+    transform: scale(0.96);
+  }
+
+  .student-btn:disabled {
+    opacity: 0.45;
     cursor: default;
   }
 
@@ -813,6 +854,152 @@
 
   <main id="app"></main>
 </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// ============================================================================
+// CONFIGURACIÓN PARA USO REAL EN GITHUB PAGES / AULA:
+// Pega aquí tu objeto firebaseConfig de console.firebase.google.com para que
+// tus alumnos se conecten desde cualquier móvil o tablet en clase.
+// ============================================================================
+const MANUAL_FIREBASE_CONFIG = null;
+
+window.CloudSync = {
+  db: null,
+  auth: null,
+  user: null,
+  appId: typeof __app_id !== 'undefined' ? __app_id : 'turno-radiaciones-aula',
+  ready: false,
+  unsub: null,
+
+  async init() {
+    try {
+      const firebaseConfig = MANUAL_FIREBASE_CONFIG || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+      if (!firebaseConfig) return false;
+      const app = initializeApp(firebaseConfig);
+      this.db = getFirestore(app);
+      this.auth = getAuth(app);
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+        this.user = cred.user;
+      } else {
+        const cred = await signInAnonymously(this.auth);
+        this.user = cred.user;
+      }
+      this.ready = Boolean(this.user);
+      return this.ready;
+    } catch (e) {
+      console.warn('CloudSync init:', e);
+      return false;
+    }
+  },
+
+  roomDoc(code) {
+    return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'aula_rooms', code.toUpperCase());
+  },
+
+  async hostCreateRoom(code, hostName) {
+    const ok = this.ready || await this.init();
+    if (!ok || !this.user) return false;
+    const ref = this.roomDoc(code);
+    await setDoc(ref, {
+      code: code.toUpperCase(),
+      hostUid: this.user.uid,
+      status: 'lobby',
+      players: [],
+      questionIndex: 0,
+      turnIdx: 0,
+      currentCase: null,
+      answered: false,
+      chosenIdx: -1,
+      lastSubmission: null,
+      updatedAt: Date.now()
+    });
+    return true;
+  },
+
+  async studentJoinRoom(code, studentName) {
+    const ok = this.ready || await this.init();
+    if (!ok || !this.user) return { ok: false, error: 'Sin conexión en tiempo real disponible.' };
+    const cleanCode = code.trim().toUpperCase();
+    const ref = this.roomDoc(cleanCode);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      return { ok: false, error: 'No existe ninguna sala activa con ese código.' };
+    }
+    const data = snap.data();
+    const players = Array.isArray(data.players) ? [...data.players] : [];
+    let existing = players.find(p => p.uid === this.user.uid);
+    if (!existing) {
+      if (players.length >= 4) {
+        return { ok: false, error: 'La sala ya tiene el máximo de 4 equipos/alumnos.' };
+      }
+      const color = ['#0284c7', '#10b981', '#f59e0b', '#ec4899'][players.length % 4];
+      existing = {
+        uid: this.user.uid,
+        name: studentName.trim() || `Alumno ${players.length + 1}`,
+        score: 0,
+        streak: 0,
+        correct: 0,
+        color
+      };
+      players.push(existing);
+      await updateDoc(ref, { players, updatedAt: Date.now() });
+    }
+    return { ok: true, uid: this.user.uid, code: cleanCode };
+  },
+
+  async syncHostState(code, payload) {
+    if (!this.ready || !this.user || !code) return;
+    try {
+      await updateDoc(this.roomDoc(code), { ...payload, updatedAt: Date.now() });
+    } catch (e) {
+      console.warn('syncHostState:', e);
+    }
+  },
+
+  async studentSubmitAnswer(code, questionIndex, optionIdx) {
+    if (!this.ready || !this.user || !code) return;
+    try {
+      await updateDoc(this.roomDoc(code), {
+        lastSubmission: {
+          uid: this.user.uid,
+          questionIndex,
+          optionIdx,
+          ts: Date.now()
+        }
+      });
+    } catch (e) {
+      console.warn('studentSubmitAnswer:', e);
+    }
+  },
+
+  listenRoom(code, onUpdate) {
+    if (this.unsub) {
+      this.unsub();
+      this.unsub = null;
+    }
+    if (!this.ready || !this.user || !code) return;
+    this.unsub = onSnapshot(
+      this.roomDoc(code),
+      (snap) => {
+        if (snap.exists()) onUpdate(snap.data());
+      },
+      (err) => console.warn('listenRoom error:', err)
+    );
+  },
+
+  stopListening() {
+    if (this.unsub) {
+      this.unsub();
+      this.unsub = null;
+    }
+  }
+};
+</script>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -4312,6 +4499,224 @@ let mixSelection = [1, 2, 3, 4, 5, 6, 7, 8];
 let lobbyCollapsed = false;
 let gameState = null;
 
+// Estado Modo Manos Libres (Aula en Tiempo Real)
+let liveRole = 'host'; // 'host' | 'student'
+let liveRoomCode = '';
+let livePlayers = [];
+let studentJoinCode = '';
+let studentJoinName = '';
+let studentState = null;
+let lastProcessedSubmissionTs = 0;
+
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+async function initLiveHostRoom() {
+  if (!window.CloudSync) return;
+  if (!liveRoomCode) liveRoomCode = generateRoomCode();
+  const created = await window.CloudSync.hostCreateRoom(liveRoomCode, 'Docente');
+  if (!created) {
+    showToast('No se pudo conectar con la nube del aula.');
+    return;
+  }
+  window.CloudSync.listenRoom(liveRoomCode, (data) => {
+    livePlayers = Array.isArray(data.players) ? data.players : [];
+    if (!gameState && gameMode === 'live' && liveRole === 'host') {
+      renderLobby();
+    }
+    if (
+      gameState &&
+      gameMode === 'live' &&
+      !gameState.answered &&
+      data.lastSubmission &&
+      data.lastSubmission.ts !== lastProcessedSubmissionTs &&
+      data.lastSubmission.questionIndex === gameState.index
+    ) {
+      const activePlayer = gameState.players[gameState.turnIdx];
+      if (activePlayer && (!activePlayer.uid || activePlayer.uid === data.lastSubmission.uid)) {
+        lastProcessedSubmissionTs = data.lastSubmission.ts;
+        showToast(`📲 Respuesta recibida de ${activePlayer.name}`);
+        handleAnswer(data.lastSubmission.optionIdx);
+      }
+    }
+  });
+}
+
+async function joinLiveAsStudent() {
+  const code = studentJoinCode.trim().toUpperCase();
+  const name = studentJoinName.trim();
+  if (code.length < 4) {
+    showToast('Introduce el código de 4 letras de la sala.');
+    return;
+  }
+  if (!name) {
+    showToast('Escribe tu nombre o equipo.');
+    return;
+  }
+  SoundFX.init();
+  const res = await window.CloudSync.studentJoinRoom(code, name);
+  if (!res.ok) {
+    showToast(res.error || 'No se pudo unir a la sala.');
+    return;
+  }
+  studentState = {
+    code: res.code,
+    uid: res.uid,
+    name,
+    roomData: null,
+    localChosenIdx: -1,
+    localQuestionIdx: -1
+  };
+  window.CloudSync.listenRoom(res.code, (data) => {
+    if (!studentState) return;
+    if (studentState.localQuestionIdx !== data.questionIndex) {
+      studentState.localQuestionIdx = data.questionIndex;
+      studentState.localChosenIdx = -1;
+    }
+    studentState.roomData = data;
+    renderStudentController();
+  });
+  renderStudentController();
+}
+
+function leaveStudentMode() {
+  if (window.CloudSync) window.CloudSync.stopListening();
+  studentState = null;
+  renderLobby();
+}
+
+function renderStudentController() {
+  if (!studentState) return;
+  const data = studentState.roomData;
+  const me = data && Array.isArray(data.players)
+    ? data.players.find(p => p.uid === studentState.uid)
+    : null;
+  const myColor = me ? me.color : '#0284c7';
+  const myScore = me ? me.score : 0;
+
+  if (!data || data.status === 'lobby') {
+    $('app').innerHTML = `
+      <div class="student-pad">
+        <div class="glass-box" style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:0.75rem;font-weight:800;color:var(--accent)">📡 SALA ${studentState.code}</div>
+            <div style="font-size:1.05rem;font-weight:800">${studentState.name}</div>
+          </div>
+          <button class="icon-btn" onclick="leaveStudentMode()">Salir</button>
+        </div>
+        <div class="glass-box" style="margin:auto;text-align:center;max-width:420px;width:100%">
+          <div style="font-size:2.4rem;margin-bottom:8px">🩺</div>
+          <div style="font-size:1.1rem;font-weight:800;margin-bottom:6px">¡Conectado desde tu asiento!</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);line-height:1.45">
+            Mira la pantalla principal del aula. En cuanto comience la guardia aparecerán aquí tus opciones para responder sin levantarte.
+          </div>
+        </div>
+        <div style="text-align:center;font-size:0.76rem;color:var(--text-muted);font-weight:700">
+          Modo Manos Libres · Turno en Radiaciones
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (data.status === 'summary') {
+    const ranking = [...(data.players || [])].sort((a, b) => b.score - a.score);
+    const pos = ranking.findIndex(p => p.uid === studentState.uid) + 1;
+    $('app').innerHTML = `
+      <div class="student-pad">
+        <div class="glass-box" style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:800">Sala ${studentState.code}</span>
+          <button class="icon-btn" onclick="leaveStudentMode()">Salir</button>
+        </div>
+        <div class="glass-box" style="margin:auto;text-align:center;max-width:420px;width:100%">
+          <div style="font-size:2.6rem;margin-bottom:6px">${pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : '🎖️'}</div>
+          <div style="font-size:1.2rem;font-weight:800">¡Guardia Finalizada!</div>
+          <div style="font-size:0.92rem;font-weight:700;color:${myColor};margin:6px 0">Posición #${pos} · ${myScore} puntos</div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">Mira el podio 3D en la pantalla del aula.</div>
+        </div>
+        <div></div>
+      </div>
+    `;
+    return;
+  }
+
+  const players = data.players || [];
+  const activePlayer = players[data.turnIdx];
+  const isMyTurn = activePlayer && activePlayer.uid === studentState.uid;
+  const q = data.currentCase;
+  const padColors = ['#0284c7', '#0d9488', '#d97706', '#db2777'];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  $('app').innerHTML = `
+    <div class="student-pad">
+      <div class="glass-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="dot-color" style="background:${myColor}"></span>
+          <div>
+            <div style="font-size:0.86rem;font-weight:800">${studentState.name} · ${myScore} pts</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700">Caso ${(data.questionIndex || 0) + 1} · Sala ${studentState.code}</div>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="leaveStudentMode()">Salir</button>
+      </div>
+
+      ${!isMyTurn ? `
+        <div class="glass-box" style="margin:auto;text-align:center;max-width:440px;width:100%">
+          <div style="font-size:2rem;margin-bottom:8px">⏳</div>
+          <div style="font-size:1rem;font-weight:800;margin-bottom:4px">Turno de ${activePlayer ? activePlayer.name : 'otro equipo'}</div>
+          <div style="font-size:0.82rem;color:var(--text-muted)">Atento a la pantalla principal, enseguida te toca responder.</div>
+        </div>
+      ` : data.answered || studentState.localChosenIdx >= 0 ? `
+        <div class="glass-box" style="margin:auto;text-align:center;max-width:440px;width:100%">
+          <div style="font-size:2.3rem;margin-bottom:8px">${data.answered ? (data.chosenIdx === q?.correctIdx ? '✅' : '❌') : '📡'}</div>
+          <div style="font-size:1.05rem;font-weight:800;margin-bottom:4px">
+            ${data.answered ? (data.chosenIdx === q?.correctIdx ? '¡Respuesta correcta!' : 'Respuesta registrada') : '¡Respuesta enviada a la pantalla!'}
+          </div>
+          <div style="font-size:0.82rem;color:var(--text-muted)">Mira la reacción de House en la pantalla principal.</div>
+        </div>
+      ` : `
+        <div style="font-size:0.82rem;font-weight:800;text-align:center;color:var(--accent);margin-top:8px">
+          🩺 ¡ES TU TURNO! Pulsa tu respuesta:
+        </div>
+        <div class="student-grid">
+          ${(q?.options || ['Opción A', 'Opción B', 'Opción C', 'Opción D']).map((opt, idx) => `
+            <button class="student-btn" style="background:${padColors[idx]}" onclick="sendStudentTap(${idx})">
+              <span style="font-size:1.5rem;background:rgba(255,255,255,0.22);width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center">${letters[idx]}</span>
+              <span style="font-size:0.82rem;line-height:1.25">${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      `}
+      <div></div>
+    </div>
+  `;
+}
+
+async function sendStudentTap(idx) {
+  if (!studentState || !studentState.roomData || studentState.localChosenIdx >= 0) return;
+  SoundFX.init();
+  SoundFX.sfxClick();
+  studentState.localChosenIdx = idx;
+  renderStudentController();
+  await window.CloudSync.studentSubmitAnswer(studentState.code, studentState.roomData.questionIndex || 0, idx);
+}
+
+function copyRoomInvite() {
+  const baseUrl = window.location.href.split('?')[0];
+  const joinUrl = `${baseUrl}?sala=${liveRoomCode}`;
+  const ta = document.createElement('textarea');
+  ta.value = joinUrl;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(`🔗 Enlace directo de la sala ${liveRoomCode} copiado`);
+}
+
 function toggleTheme() {
   const isDark = document.body.classList.toggle('dark-mode');
   const btn = $('btn-theme');
@@ -4343,6 +4748,18 @@ function toggleLobbyDrawer() {
 function setGameMode(mode) {
   gameMode = mode;
   SoundFX.sfxClick();
+  if (mode === 'live' && liveRole === 'host') {
+    initLiveHostRoom();
+  }
+  renderLobby();
+}
+
+function setLiveRole(role) {
+  liveRole = role;
+  SoundFX.sfxClick();
+  if (role === 'host') {
+    initLiveHostRoom();
+  }
   renderLobby();
 }
 
@@ -4376,7 +4793,13 @@ function renderLobby() {
     World3D.buildHub();
   }
 
+  if (studentState) {
+    renderStudentController();
+    return;
+  }
+
   const zInfo = ZONES[selectedTopic] || ZONES[0];
+  const modeLabel = gameMode === 'solo' ? 'Individual' : gameMode === 'vs' ? 'Duelo VS' : 'Aula Manos Libres';
 
   $('app').innerHTML = `
     <div class="lobby-grid">
@@ -4386,7 +4809,7 @@ function renderLobby() {
             <span style="font-size:1.15rem">${zInfo.icon}</span>
             <div>
               <div style="font-size:0.86rem;font-weight:800">Configurar Guardia</div>
-              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">${gameMode === 'solo' ? 'Individual' : 'Multijugador VS'} · ${zInfo.short}</div>
+              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">${modeLabel} · ${zInfo.short}</div>
             </div>
           </div>
           <button class="drawer-toggle-btn" type="button">${lobbyCollapsed ? '▲ Abrir' : '▼ Ocultar'}</button>
@@ -4395,14 +4818,15 @@ function renderLobby() {
         ${lobbyCollapsed ? '' : `
           <div style="margin-top:11px">
             <div class="mode-tabs">
-              <button class="mode-tab ${gameMode === 'solo' ? 'active' : ''}" onclick="setGameMode('solo')">👤 Individual</button>
-              <button class="mode-tab ${gameMode === 'vs' ? 'active' : ''}" onclick="setGameMode('vs')">⚔️ Duelo VS (2-4)</button>
+              <button class="mode-tab ${gameMode === 'solo' ? 'active' : ''}" onclick="setGameMode('solo')">👤 Solo</button>
+              <button class="mode-tab ${gameMode === 'vs' ? 'active' : ''}" onclick="setGameMode('vs')">⚔️ VS Local</button>
+              <button class="mode-tab ${gameMode === 'live' ? 'active' : ''}" onclick="setGameMode('live')">📡 Manos Libres</button>
             </div>
 
             ${gameMode === 'solo' ? `
               <input class="team-input" type="text" maxlength="28" value="${soloName.replace(/"/g, '&quot;')}"
                 placeholder="Tu nombre o equipo..." oninput="soloName = this.value">
-            ` : `
+            ` : gameMode === 'vs' ? `
               <div class="vs-players-grid">
                 ${vsPlayers.map((p, i) => `
                   <div class="vs-input-wrap">
@@ -4412,32 +4836,67 @@ function renderLobby() {
                   </div>
                 `).join('')}
               </div>
+            ` : `
+              <div class="mix-panel" style="margin-top:0">
+                <div style="display:flex;gap:6px;margin-bottom:8px">
+                  <button type="button" class="mode-tab ${liveRole === 'host' ? 'active' : ''}" style="flex:1;border:1px solid var(--border-subtle)" onclick="setLiveRole('host')">🖥️ Pantalla Aula</button>
+                  <button type="button" class="mode-tab ${liveRole === 'student' ? 'active' : ''}" style="flex:1;border:1px solid var(--border-subtle)" onclick="setLiveRole('student')">📱 Soy Alumno</button>
+                </div>
+
+                ${liveRole === 'host' ? `
+                  <div class="room-code-box">
+                    <div>
+                      <div style="font-size:0.68rem;font-weight:800;color:var(--text-muted)">CÓDIGO DE SALA (ALUMNOS)</div>
+                      <div class="room-code-digits">${liveRoomCode || '....'}</div>
+                    </div>
+                    <button type="button" class="voice-btn" onclick="copyRoomInvite()">📋 Copiar</button>
+                  </div>
+                  <div style="font-size:0.72rem;font-weight:700;color:var(--text-muted)">
+                    Conectados desde su asiento (${livePlayers.length}/4):
+                  </div>
+                  <div class="connected-chips">
+                    ${livePlayers.length === 0
+                      ? `<span style="font-size:0.72rem;color:var(--text-muted)">Esperando a que los alumnos entren con el código...</span>`
+                      : livePlayers.map(p => `<span class="connected-chip"><span class="dot-color" style="background:${p.color}"></span>${p.name}</span>`).join('')}
+                  </div>
+                ` : `
+                  <div style="display:flex;flex-direction:column;gap:7px">
+                    <input class="team-input" type="text" maxlength="4" style="text-transform:uppercase;letter-spacing:0.16em;font-weight:800"
+                      value="${studentJoinCode}" placeholder="Código de sala (4 letras)" oninput="studentJoinCode = this.value.toUpperCase()">
+                    <input class="team-input" type="text" maxlength="18"
+                      value="${studentJoinName.replace(/"/g, '&quot;')}" placeholder="Tu nombre o equipo..." oninput="studentJoinName = this.value">
+                    <button type="button" class="btn-next" onclick="joinLiveAsStudent()">📲 Conectar mi Mando</button>
+                  </div>
+                `}
+              </div>
             `}
 
-            <select class="theme-select" onchange="selectedTopic = Number(this.value); renderLobby();">
-              ${Object.values(ZONES).map(z => `
-                <option value="${z.id}" ${selectedTopic === z.id ? 'selected' : ''}>
-                  ${z.icon} ${z.name}
-                </option>
-              `).join('')}
-            </select>
+            ${gameMode === 'live' && liveRole === 'student' ? '' : `
+              <select class="theme-select" onchange="selectedTopic = Number(this.value); renderLobby();">
+                ${Object.values(ZONES).map(z => `
+                  <option value="${z.id}" ${selectedTopic === z.id ? 'selected' : ''}>
+                    ${z.icon} ${z.name}
+                  </option>
+                `).join('')}
+              </select>
 
-            ${selectedTopic === 0 ? `
-              <div class="mix-panel">
-                <div style="font-size:0.71rem;font-weight:800;color:var(--text-muted)">Temas incluidos en la Guardia Mixta:</div>
-                <div class="mix-pills">
-                  ${[1, 2, 3, 4, 5, 6, 7, 8].map(id => {
-                    const z = ZONES[id];
-                    const on = mixSelection.includes(id);
-                    return `<button type="button" class="mix-pill ${on ? 'on' : ''}" style="--mc:${z.hex}" onclick="toggleMixTopic(${id})">${z.icon} ${z.code}</button>`;
-                  }).join('')}
+              ${selectedTopic === 0 ? `
+                <div class="mix-panel">
+                  <div style="font-size:0.71rem;font-weight:800;color:var(--text-muted)">Temas incluidos en la Guardia Mixta:</div>
+                  <div class="mix-pills">
+                    ${[1, 2, 3, 4, 5, 6, 7, 8].map(id => {
+                      const z = ZONES[id];
+                      const on = mixSelection.includes(id);
+                      return `<button type="button" class="mix-pill ${on ? 'on' : ''}" style="--mc:${z.hex}" onclick="toggleMixTopic(${id})">${z.icon} ${z.code}</button>`;
+                    }).join('')}
+                  </div>
                 </div>
-              </div>
-            ` : ''}
+              ` : ''}
 
-            <button class="btn-next" style="margin-top:11px" onclick="launchShiftFromLobby()">
-              🚀 Comenzar Guardia (${zInfo.code})
-            </button>
+              <button class="btn-next" style="margin-top:11px" onclick="launchShiftFromLobby()">
+                🚀 Comenzar Guardia (${zInfo.code})
+              </button>
+            `}
           </div>
         `}
       </div>
@@ -4469,7 +4928,7 @@ function startShift(topicId) {
 
   const activeTopics = topicId === 0 ? [...mixSelection] : [topicId];
   const rawPool = C.filter(item => activeTopics.includes(item[0]));
-  const totalQuestions = gameMode === 'vs' ? 12 : 10;
+  const totalQuestions = (gameMode === 'vs' || gameMode === 'live') ? 12 : 10;
   const selectedCases = shuffleArray(rawPool).slice(0, Math.min(totalQuestions, rawPool.length));
 
   const cases = selectedCases.map(c => {
@@ -4488,6 +4947,19 @@ function startShift(topicId) {
   let players = [];
   if (gameMode === 'solo') {
     players = [{ name: soloName.trim() || 'Técnico/a de Guardia', score: 0, streak: 0, correct: 0, color: TEAM_COLORS[0] }];
+  } else if (gameMode === 'live') {
+    if (livePlayers.length === 0) {
+      showToast('Espera a que al menos 1 alumno se conecte con el código de sala.');
+      return;
+    }
+    players = livePlayers.map(p => ({
+      uid: p.uid,
+      name: p.name,
+      score: 0,
+      streak: 0,
+      correct: 0,
+      color: p.color
+    }));
   } else {
     const valid = vsPlayers.map((n, i) => ({ name: n.trim(), color: TEAM_COLORS[i] })).filter(p => p.name.length > 0);
     if (valid.length < 2) {
@@ -4529,7 +5001,25 @@ function loadCurrentQuestion() {
 
   $('brand-icon').textContent = z.icon;
   $('top-title').textContent = `${z.code} · ${z.name}`;
-  $('top-subtitle').textContent = `Caso ${gameState.index + 1} de ${gameState.cases.length} · ${gameMode === 'solo' ? 'Guardia Individual' : 'Duelo VS por Turnos'}`;
+  $('top-subtitle').textContent = `Caso ${gameState.index + 1} de ${gameState.cases.length} · ${gameMode === 'solo' ? 'Guardia Individual' : gameMode === 'live' ? `Aula en Vivo (${liveRoomCode})` : 'Duelo VS por Turnos'}`;
+
+  if (gameMode === 'live' && liveRoomCode && window.CloudSync) {
+    window.CloudSync.syncHostState(liveRoomCode, {
+      status: 'playing',
+      players: gameState.players,
+      questionIndex: gameState.index,
+      turnIdx: gameState.turnIdx,
+      currentCase: {
+        zoneId: q.zoneId,
+        speaker: q.speaker,
+        text: q.text,
+        options: q.options,
+        correctIdx: q.correctIdx
+      },
+      answered: false,
+      chosenIdx: -1
+    });
+  }
 
   World3D.buildRoom(q.zoneId, q.speaker);
   SoundFX.speakWiiSims(q.speaker, q.text.length);
@@ -4666,6 +5156,14 @@ function handleAnswer(chosenIdx) {
     World3D.triggerAnswerReaction(false);
   }
 
+  if (gameMode === 'live' && liveRoomCode && window.CloudSync) {
+    window.CloudSync.syncHostState(liveRoomCode, {
+      players: gameState.players,
+      answered: true,
+      chosenIdx
+    });
+  }
+
   renderQuestion();
 }
 
@@ -4677,7 +5175,7 @@ function nextQuestion() {
     renderSummary();
     return;
   }
-  if (gameMode === 'vs') {
+  if (gameMode === 'vs' || gameMode === 'live') {
     gameState.turnIdx = (gameState.turnIdx + 1) % gameState.players.length;
   }
   loadCurrentQuestion();
@@ -4691,9 +5189,15 @@ function renderSummary() {
   const medals = ['🥇', '🥈', '🥉', '🎖️'];
   const passedSolo = ranking[0].correct >= Math.ceil(gameState.cases.length / 2);
 
-  if (gameMode === 'vs') {
+  if (gameMode === 'vs' || gameMode === 'live') {
     SoundFX.setMode('victory');
     World3D.buildPodium(ranking);
+    if (gameMode === 'live' && liveRoomCode && window.CloudSync) {
+      window.CloudSync.syncHostState(liveRoomCode, {
+        status: 'summary',
+        players: gameState.players
+      });
+    }
   } else {
     SoundFX.setMode(passedSolo ? 'victory' : 'ambient');
     const lastCase = gameState.cases[gameState.cases.length - 1];
@@ -4701,7 +5205,7 @@ function renderSummary() {
   }
 
   $('top-title').textContent = 'Guardia Completada';
-  $('top-subtitle').textContent = gameMode === 'vs'
+  $('top-subtitle').textContent = (gameMode === 'vs' || gameMode === 'live')
     ? `Podio Final · Ganador: ${ranking[0].name}`
     : (passedSolo ? `¡Guardia superada! (${ranking[0].correct}/${gameState.cases.length} aciertos)` : `Turno complicado (${ranking[0].correct}/${gameState.cases.length} aciertos)`);
 
@@ -4711,7 +5215,7 @@ function renderSummary() {
         <div>
           <div style="font-size:1.15rem;font-weight:800">🏆 Resumen del Turno Clínico</div>
           <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600">
-            ${gameMode === 'vs' ? 'Clasificación final en el podio hospitalario' : (passedSolo ? '¡House y el paciente celebran el éxito de tu guardia!' : 'El paciente se ha marchado y House llora los fallos...')}
+            ${(gameMode === 'vs' || gameMode === 'live') ? 'Clasificación final en el podio hospitalario' : (passedSolo ? '¡House y el paciente celebran el éxito de tu guardia!' : 'El paciente se ha marchado y House llora los fallos...')}
           </div>
         </div>
         <span class="zone-badge" style="background:${ranking[0].color}">⭐ ${ranking[0].name}</span>
@@ -4743,12 +5247,22 @@ function renderSummary() {
 
 function goLobby() {
   SoundFX.sfxClick();
+  if (gameMode === 'live' && liveRole === 'host' && liveRoomCode && window.CloudSync) {
+    window.CloudSync.syncHostState(liveRoomCode, { status: 'lobby' });
+  }
   World3D.buildHub();
   renderLobby();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
   World3D.init();
+  const params = new URLSearchParams(window.location.search);
+  const urlRoom = params.get('sala');
+  if (urlRoom) {
+    gameMode = 'live';
+    liveRole = 'student';
+    studentJoinCode = urlRoom.toUpperCase().slice(0, 4);
+  }
   renderLobby();
   const unlockAudio = () => {
     SoundFX.init();
