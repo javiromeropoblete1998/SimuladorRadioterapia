@@ -178,103 +178,139 @@
     flex-wrap: wrap;
   }
 
-  .fb-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #94a3b8;
-    display: inline-block;
-    flex-shrink: 0;
-  }
-  .fb-status-dot.ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
-  .fb-status-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-  .fb-status-dot.wait { background: #f59e0b; }
-
   @media (max-width: 768px) and (orientation: portrait) {
     #ui-layer {
-      padding: 10px;
-      gap: 8px;
-    }
-    .top-bar {
+      padding: 8px;
       gap: 6px;
     }
+    .top-bar {
+      gap: 4px;
+    }
     .brand-pill {
-      padding: 6px 10px;
-      border-radius: 14px;
-      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 12px;
+      gap: 6px;
     }
     .brand-icon {
-      width: 28px;
-      height: 28px;
-      font-size: 0.92rem;
+      width: 24px;
+      height: 24px;
+      font-size: 0.82rem;
     }
     .brand-title {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
     }
     .brand-sub {
       display: none;
     }
     .controls-pill {
-      padding: 5px 8px;
-      border-radius: 14px;
-      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      gap: 4px;
     }
     .icon-btn {
-      padding: 5px 8px;
-      font-size: 0.7rem;
-      border-radius: 9px;
+      padding: 4px 7px;
+      font-size: 0.66rem;
+      border-radius: 8px;
     }
     .hub-pin {
-      min-width: 105px;
-      max-width: 135px;
-      padding: 4px 7px;
-      border-radius: 10px;
+      min-width: 84px;
+      max-width: 112px;
+      padding: 3px 6px;
+      border-radius: 9px;
+      font-size: 0.62rem;
     }
     .pin-badge {
-      font-size: 0.58rem;
-      padding: 1px 5px;
+      font-size: 0.54rem;
+      padding: 1px 4px;
     }
     .hub-pin > span:last-child {
-      font-size: 0.65rem;
+      display: none;
+    }
+    .lobby-grid {
+      align-items: center;
+      justify-content: center;
+      margin: auto;
     }
     .lobby-drawer {
       max-width: 100%;
-      max-height: 44vh;
+      max-height: 62vh;
       overflow-y: auto;
-      padding: 12px 14px;
-      border-radius: 18px;
+      padding: 10px 12px;
+      border-radius: 16px;
     }
     .glass-box {
-      padding: 12px 14px;
-      border-radius: 18px;
+      padding: 10px 12px;
+      border-radius: 16px;
     }
     .dialogue-card {
-      padding: 12px 13px;
-      border-radius: 18px;
-      max-height: 58vh;
+      padding: 10px 12px;
+      border-radius: 16px;
+      max-height: 64vh;
       overflow-y: auto;
     }
     .speaker-bubble {
-      padding: 9px 11px;
-      margin-bottom: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
     }
     .case-text {
-      font-size: 0.82rem;
-      line-height: 1.38;
+      font-size: 0.78rem;
+      line-height: 1.32;
     }
     .opt-btn {
-      padding: 8px 10px;
-      font-size: 0.75rem;
-      border-radius: 12px;
+      padding: 7px 9px;
+      font-size: 0.72rem;
+      border-radius: 11px;
     }
     .hud-strip {
-      gap: 5px;
+      gap: 4px;
     }
     .player-pill, .metric-chip {
-      padding: 4px 8px;
-      font-size: 0.69rem;
-      border-radius: 10px;
+      padding: 3px 7px;
+      font-size: 0.65rem;
+      border-radius: 9px;
     }
+    .summary-card {
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+  }
+
+  body.mobile-compact #pins-layer {
+    opacity: 0.9;
+  }
+  body.mobile-compact .hub-pin {
+    transform: translate(-50%, -95%);
+    min-width: 68px;
+    max-width: 88px;
+    padding: 2px 5px;
+    font-size: 0.58rem;
+  }
+  body.mobile-compact .lobby-grid {
+    justify-content: center;
+    align-items: flex-end;
+  }
+  body.mobile-compact .lobby-drawer {
+    max-width: 100%;
+    max-height: 54vh;
+    padding: 9px 11px;
+    border-radius: 15px;
+  }
+  body.mobile-compact .top-bar {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  body.mobile-compact .brand-pill {
+    max-width: 56vw;
+    overflow: hidden;
+  }
+  body.mobile-compact .brand-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.mobile-compact .controls-pill {
+    flex-wrap: nowrap;
   }
 
   @media (max-height: 540px) and (orientation: landscape) {
@@ -294,8 +330,8 @@
       font-size: 0.7rem;
     }
     .lobby-drawer {
-      max-width: 360px;
-      max-height: 76vh;
+      max-width: 390px;
+      max-height: 78vh;
       overflow-y: auto;
       padding: 10px 12px;
     }
@@ -328,6 +364,11 @@
     .player-pill, .metric-chip {
       padding: 3px 8px;
       font-size: 0.68rem;
+    }
+    .summary-card {
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 14px 16px;
     }
   }
 
@@ -419,7 +460,7 @@
 
   .lobby-drawer {
     width: 100%;
-    max-width: 410px;
+    max-width: 430px;
     pointer-events: auto;
     transition: all 0.25s ease;
   }
@@ -474,6 +515,39 @@
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
 
+  .count-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .count-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .step-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
   .team-input, .theme-select {
     width: 100%;
     padding: 9px 12px;
@@ -501,16 +575,19 @@
   .vs-players-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 7px;
+    gap: 6px;
+    max-height: 170px;
+    overflow-y: auto;
+    padding-right: 2px;
   }
 
   .vs-input-wrap {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 10px;
+    gap: 6px;
+    padding: 6px 9px;
     border-radius: 11px;
-    border: 1px solid var(--border-subtle);
+    border: 1.5px solid var(--border-subtle);
     background: var(--bg-inner);
   }
 
@@ -520,16 +597,17 @@
     background: transparent;
     color: var(--text-main);
     font-family: inherit;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     outline: none;
   }
 
   .dot-color {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
     flex-shrink: 0;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.65);
   }
 
   .mix-panel {
@@ -608,7 +686,7 @@
   .scoreboard-row, .metrics-row {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
@@ -618,18 +696,19 @@
     -webkit-backdrop-filter: blur(10px);
     border: 1.5px solid var(--border-subtle);
     border-radius: 13px;
-    padding: 6px 11px;
-    font-size: 0.78rem;
+    padding: 5px 10px;
+    font-size: 0.74rem;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     box-shadow: var(--shadow-glass);
   }
 
   .player-pill.active-turn {
     border-color: var(--pcolor, var(--accent));
     background: var(--bg-card);
+    box-shadow: 0 0 0 2px var(--pcolor, var(--accent));
     transform: translateY(-1px);
   }
 
@@ -809,19 +888,21 @@
   .connected-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     margin-top: 6px;
+    max-height: 82px;
+    overflow-y: auto;
   }
 
   .connected-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 9px;
+    padding: 4px 8px;
     border-radius: 9px;
     background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    font-size: 0.73rem;
+    border: 1.5px solid var(--chip-color, var(--border-subtle));
+    font-size: 0.71rem;
     font-weight: 700;
   }
 
@@ -829,14 +910,21 @@
     position: fixed;
     inset: 0;
     z-index: 80;
-    background: var(--bg-glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: var(--bg-card);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 18px;
+    padding: 16px;
+    gap: 12px;
     pointer-events: auto;
+  }
+
+  .student-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 220px;
   }
 
   .student-grid {
@@ -925,7 +1013,7 @@
 
   .summary-card {
     pointer-events: auto;
-    max-width: 760px;
+    max-width: 820px;
     width: 100%;
     margin: auto auto 0 auto;
     background: var(--bg-glass);
@@ -933,32 +1021,64 @@
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-subtle);
     border-radius: 24px;
-    padding: 20px 22px;
+    padding: 18px 20px;
     box-shadow: var(--shadow-glass);
   }
 
-  .podium-list {
+  .top3-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px 0;
+  }
+
+  @media (max-width: 640px) {
+    .top3-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .top3-box {
+    border-radius: 15px;
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--p-color, var(--border-subtle));
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin: 12px 0 16px 0;
+    gap: 4px;
   }
 
-  .podium-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
+  .standings-table-wrap {
+    max-height: 175px;
+    overflow-y: auto;
     border-radius: 14px;
-    background: var(--bg-inner);
-    border: 1.5px solid var(--border-subtle);
-    font-weight: 700;
-    font-size: 0.88rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    margin-bottom: 14px;
   }
 
-  .podium-item.winner {
-    border-color: #f59e0b;
-    background: rgba(245, 158, 11, 0.12);
+  .standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .standings-table th, .standings-table td {
+    padding: 8px 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .standings-table th {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: var(--bg-inner);
+    position: sticky;
+    top: 0;
+  }
+
+  .standings-table tr:last-child td {
+    border-bottom: none;
   }
 
   #toast-msg {
@@ -1056,9 +1176,17 @@
         const cred = await signInAnonymously(this.auth);
         this.user = cred.user;
         this.ready = Boolean(this.user);
+        this.lastError = '';
         return this.ready;
       } catch (e) {
-        this.lastError = e?.message || 'Error de autenticación en Firebase';
+        const code = e?.code || 'auth/error';
+        if (code === 'auth/operation-not-allowed') {
+          this.lastError = 'Activa "Anónimo" en Firebase → Authentication → Sign-in method.';
+        } else if (code === 'auth/unauthorized-domain') {
+          this.lastError = `Añade "${location.hostname || 'este dominio'}" en Firebase → Authentication → Settings → Authorized domains.`;
+        } else {
+          this.lastError = `Firebase (${code}): ${e?.message || 'error de conexión'}`;
+        }
         console.warn('CloudSync init:', e);
         return false;
       }
@@ -1074,13 +1202,10 @@
         await setDoc(pingRef, { code: 'PING_TEST', pingAt: Date.now(), uid: this.user.uid }, { merge: true });
         const snap = await getDoc(pingRef);
         if (snap.exists()) {
-          setFbUi('ok', 'Firebase OK');
           return { ok: true, msg: `Lectura/escritura OK en Firestore (UID: ${this.user.uid.slice(0, 6)}…)` };
         }
-        setFbUi('err', 'Sin lectura');
         return { ok: false, msg: 'Se escribió pero no se pudo leer el documento de prueba.' };
       } catch (e) {
-        setFbUi('err', 'Reglas FB');
         return { ok: false, msg: `Bloqueado por Firestore: ${e?.message || 'revisa reglas'}` };
       }
     },
@@ -1092,7 +1217,7 @@
     async hostCreateRoom(code) {
       const ok = this.ready || await this.init();
       if (!ok || !this.user) {
-        return { ok: false, error: 'Activa "Anónimo" en Firebase Console → Authentication → Sign-in method.' };
+        return { ok: false, error: this.lastError || 'Activa "Anónimo" en Firebase Console → Authentication → Sign-in method.' };
       }
       try {
         const ref = this.roomDoc(code);
@@ -1118,7 +1243,7 @@
     async studentJoinRoom(code, studentName) {
       const ok = this.ready || await this.init();
       if (!ok || !this.user) {
-        return { ok: false, error: 'Activa "Anónimo" en Firebase Console → Authentication → Sign-in method.' };
+        return { ok: false, error: this.lastError || 'Activa "Anónimo" en Firebase Console → Authentication → Sign-in method.' };
       }
       try {
         const cleanCode = code.trim().toUpperCase();
@@ -1131,13 +1256,14 @@
         const players = Array.isArray(data.players) ? [...data.players] : [];
         let existing = players.find(p => p.uid === this.user.uid);
         if (!existing) {
-          if (players.length >= 4) {
-            return { ok: false, error: 'La sala ya tiene el máximo de 4 equipos/alumnos.' };
+          if (players.length >= 10) {
+            return { ok: false, error: 'La sala ya tiene el máximo de 10 jugadores/equipos.' };
           }
-          const color = ['#0284c7', '#10b981', '#f59e0b', '#ec4899'][players.length % 4];
+          const palette = ['#0284c7', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16', '#f97316', '#6366f1'];
+          const color = palette[players.length % palette.length];
           existing = {
             uid: this.user.uid,
-            name: studentName.trim() || `Alumno ${players.length + 1}`,
+            name: studentName.trim() || `Jugador ${players.length + 1}`,
             score: 0,
             streak: 0,
             correct: 0,
@@ -1209,20 +1335,6 @@
 <script>
 const $ = id => document.getElementById(id);
 
-function setFbUi() {}
-
-async function testFirebaseConnection() {
-  SoundFX.init();
-  SoundFX.sfxClick();
-  showToast('Comprobando conexión con Firebase...');
-  if (!window.CloudSync) {
-    showToast('CloudSync no cargado.');
-    return;
-  }
-  const res = await window.CloudSync.pingTest();
-  showToast(res.msg);
-}
-
 function showToast(text) {
   const el = $('toast-msg');
   el.textContent = text;
@@ -1231,7 +1343,10 @@ function showToast(text) {
   el._t = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-const TEAM_COLORS = ['#0284c7', '#10b981', '#f59e0b', '#ec4899'];
+const TEAM_COLORS = [
+  '#0284c7', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
+  '#ef4444', '#06b6d4', '#84cc16', '#f97316', '#6366f1'
+];
 
 const ZONES = {
   0: {
@@ -3492,9 +3607,9 @@ const World3D = {
       this.camTarget.set(0.35, -1.42, -1.5);
     } else if (m === 'podium') {
       this.camTheta = 0;
-      this.camPhi = 1.16;
-      this.camRadius = 11.5;
-      this.camTarget.set(0, -0.5, -0.5);
+      this.camPhi = 1.14;
+      this.camRadius = 12.2;
+      this.camTarget.set(0, -0.45, -0.5);
     } else {
       this.camTheta = 0;
       this.camPhi = 0.92;
@@ -3752,7 +3867,6 @@ const World3D = {
     const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.45 });
     const screenMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.5 });
 
-    // Iluminación ambiental suave interior y mobiliario base común (sillas, armarios, lavabo)
     const sink = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.72, 0.48), slateMat);
     sink.position.set(-2.05, 0.54, 1.35);
     sink.castShadow = true;
@@ -3762,7 +3876,6 @@ const World3D = {
     props.add(sink, chair);
 
     if (zoneId === 1) {
-      // T1: Sala de Control de Calidad, Dosimetría y Radiofísica
       const desk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.68, 0.92), softWhiteMat);
       desk.position.set(-0.2, 0.52, -0.85);
       desk.castShadow = true;
@@ -3782,7 +3895,6 @@ const World3D = {
       phantomBox.position.set(-0.4, 0.38, 0.55);
       props.add(desk, m1, m2, m3, rack, dosimeterBoard, phantomBox);
     } else if (zoneId === 2) {
-      // T2: Mostrador de Acogida, Admisión, RIS/PACS y LOPD
       const counter = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.88, 0.88), softWhiteMat);
       counter.position.set(-0.15, 0.62, -0.15);
       counter.castShadow = true;
@@ -3801,7 +3913,6 @@ const World3D = {
       waitBench.position.set(0.1, 0.38, 1.25);
       props.add(counter, top, pc1, pc2, archive1, archive2, waitBench);
     } else if (zoneId === 3) {
-      // T3: Sala de Comunicación, Humanización y Apoyo Psicológico
       const sofa1 = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.56, 0.78), accentMat);
       sofa1.position.set(-0.85, 0.46, -0.85);
       sofa1.castShadow = true;
@@ -3819,7 +3930,6 @@ const World3D = {
       plantLeaf.position.set(-1.95, 0.78, -1.35);
       props.add(sofa1, sofa2, rug, table, plantPot, plantLeaf);
     } else if (zoneId === 4) {
-      // T4: Box de Urgencias y SVB (Camilla + Carro de Paradas DESA + Monitor)
       const bed = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.58, 0.94), softWhiteMat);
       bed.position.set(-0.45, 0.46, -0.35);
       bed.castShadow = true;
@@ -3836,7 +3946,6 @@ const World3D = {
       ivBag.position.set(-1.75, 1.55, -0.78);
       props.add(bed, mattress, crashCart, desa, ivPole, ivBag);
     } else if (zoneId === 5) {
-      // T5: Sala de Rayos X, Bucky Mural y Movilización
       const rxTable = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.65, 0.92), softWhiteMat);
       rxTable.position.set(0.25, 0.5, -0.3);
       rxTable.castShadow = true;
@@ -3851,7 +3960,6 @@ const World3D = {
       transferBoard.position.set(0.25, 0.85, 0.45);
       props.add(rxTable, col, arm, buckyWall, transferBoard);
     } else if (zoneId === 6) {
-      // T6: Ecografía, Oxigenoterapia, Sondas y Ostomías
       const us = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.05, 0.68), softWhiteMat);
       us.position.set(-1.25, 0.7, -0.65);
       us.castShadow = true;
@@ -3868,7 +3976,6 @@ const World3D = {
       supplyCart.position.set(-1.35, 0.58, 0.55);
       props.add(us, usScreen, o2a, o2b, stretcher, supplyCart);
     } else if (zoneId === 7) {
-      // T7: Sala de TC, Inyector Automático y Gammateca
       const gantry = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.28, 16, 32), softWhiteMat);
       gantry.position.set(-0.15, 1.16, -0.75);
       gantry.castShadow = true;
@@ -3883,7 +3990,6 @@ const World3D = {
       leadCastle.position.set(1.75, 0.6, -1.2);
       props.add(gantry, ring, ctTable, injector, leadCastle);
     } else if (zoneId === 8) {
-      // T8: Esclusa de Aislamiento, EPIs y Contenedores de Residuos
       const locker = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.38, 0.55), softWhiteMat);
       locker.position.set(-1.35, 0.86, -1.15);
       locker.castShadow = true;
@@ -4087,7 +4193,6 @@ const World3D = {
     backRoad.receiveShadow = true;
     this.worldGroup.add(backRoad);
 
-    // Aparcamiento trasero de ambulancias y UVA móvil de críticos detrás del hospital
     const parkFloor = new THREE.Mesh(
       new THREE.BoxGeometry(24, 0.08, 6.8),
       new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 })
@@ -4096,13 +4201,11 @@ const World3D = {
     parkFloor.receiveShadow = true;
     this.worldGroup.add(parkFloor);
 
-    // UVI móvil amarilla que se desplazará hacia el parque para atender al paciente en el suelo
     const uvaCriticos = this.createAmbulanceMesh(true);
     uvaCriticos.position.set(-19.5, 0.05, -15.6);
     uvaCriticos.rotation.y = 0;
     this.worldGroup.add(uvaCriticos);
 
-    // Camilla de traslado preparada junto al parque derecho
     const stretcherGroup = new THREE.Group();
     stretcherGroup.position.set(10.6, 0.06, -13.6);
     const sFrame = new THREE.Mesh(
@@ -4118,14 +4221,12 @@ const World3D = {
     stretcherGroup.add(sFrame, sLegs);
     this.worldGroup.add(stretcherGroup);
 
-    // Persona tumbada en el césped del parque siendo atendida
     const parkVictim = this.createCharacter('patient', 0x38bdf8);
     parkVictim.rotation.x = -Math.PI / 2;
     parkVictim.rotation.z = 0.4;
     parkVictim.position.set(11.6, 0.24, -12.6);
     this.worldGroup.add(parkVictim);
 
-    // Tú con tu uniforme azul marino y amarillo arrodillado atendiendo a la persona en el parque
     const youMedic = this.createSanitarioUniforme(true);
     youMedic.position.set(10.85, 0.08, -12.35);
     youMedic.rotation.y = Math.PI / 2;
@@ -4134,14 +4235,12 @@ const World3D = {
     this.worldGroup.add(youMedic);
     this.youCriticosMedic = youMedic;
 
-    // Segundo sanitario del equipo de críticos preparando el monitor DESA en el parque
     const partnerMedic = this.createSanitarioUniforme(true);
     partnerMedic.position.set(12.25, 0.08, -13.15);
     partnerMedic.rotation.y = -Math.PI / 3;
     this.worldGroup.add(partnerMedic);
     this.partnerCriticosMedic = partnerMedic;
 
-    // Monitor multiparamétrico portátil en el parque
     const monCart = new THREE.Mesh(
       new THREE.BoxGeometry(0.45, 0.42, 0.35),
       new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x10b981, emissiveIntensity: 0.45 })
@@ -4149,10 +4248,9 @@ const World3D = {
     monCart.position.set(11.35, 0.28, -13.55);
     this.worldGroup.add(monCart);
 
-    // Estado de misión de la UVI amarilla hacia el parque
     this.uviMission = {
       mesh: uvaCriticos,
-      phase: 'drive_to_park', // 'drive_to_park' | 'parked_care' | 'return_base'
+      phase: 'drive_to_park',
       timer: 0
     };
 
@@ -4175,13 +4273,11 @@ const World3D = {
       this.worldGroup.add(car);
     });
 
-    // Ambulancia en circulación por la carretera trasera
     const ambMoving = this.createAmbulanceMesh(false);
     ambMoving.position.set(-28, 0.05, -15.8);
     this.worldGroup.add(ambMoving);
     this.movingVehicles.push({ mesh: ambMoving, speed: 5.2, dir: 1, minX: -30, maxX: 30 });
 
-    // Jardín con cruz azul y bancos en la zona trasera derecha detrás de las salas
     const garden = new THREE.Mesh(
       new THREE.CylinderGeometry(4.8, 4.8, 0.14, 32),
       new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.85 })
@@ -4214,7 +4310,6 @@ const World3D = {
     b2.rotation.y = Math.PI;
     this.worldGroup.add(b1, b2);
 
-    // Las 8 salas abiertas + helipuerto central en primer plano
     const gridLayout = [
       { id: 1, x: -13.5, z: -4.2 },
       { id: 2, x: -4.5,  z: -4.2 },
@@ -4227,7 +4322,6 @@ const World3D = {
       { id: 8, x: 13.5,  z: 8.4 }
     ];
 
-    // Calles interiores conectando las salas y la zona trasera
     const hRoad1 = new THREE.Mesh(
       new THREE.BoxGeometry(34, 0.05, 2.2),
       new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })
@@ -4269,7 +4363,6 @@ const World3D = {
       group.position.set(item.x, 0, item.z);
 
       if (item.id === 0) {
-        // Helipuerto central (Guardia Mixta)
         const padBase = new THREE.Mesh(
           new THREE.CylinderGeometry(3.25, 3.45, 0.24, 36),
           new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 })
@@ -4305,7 +4398,6 @@ const World3D = {
         this.pavilions.push({ zoneId: item.id, mesh: padBase, group, baseY: 0.12, x: item.x, z: item.z + 3.6 });
         this.createPinElement(zone, new THREE.Vector3(item.x, 2.55, item.z));
       } else {
-        // Salas temáticas específicas ABIERTAS SIN TECHO (vista diorama cenital)
         const width = 5.2;
         const depth = 4.2;
         const wallH = 1.38;
@@ -4351,7 +4443,6 @@ const World3D = {
 
         group.add(backWall, leftWall, rightWall, frontL, frontR, topTrimBack, topTrimL, topTrimR);
 
-        // Equipamiento interior específico visible desde arriba (sin techo)
         const roomProps = this.createOpenPavilionProps(item.id, zone.color);
         group.add(roomProps);
 
@@ -4625,18 +4716,20 @@ const World3D = {
     stage.receiveShadow = true;
     this.worldGroup.add(stage);
 
-    const spots = [
-      { x: 0,    h: 1.55, color: 0xf59e0b },
-      { x: -2.2, h: 1.12, color: 0x94a3b8 },
-      { x: 2.2,  h: 0.82, color: 0xd97706 },
-      { x: -4.2, h: 0.45, color: 0x64748b }
+    // Podio 3D exclusivo para los 3 primeros puestos (1º centro, 2º izquierda, 3º derecha)
+    const top3Spots = [
+      { idx: 0, x: 0,    h: 1.65, color: 0xf59e0b },
+      { idx: 1, x: -2.15, h: 1.18, color: 0x94a3b8 },
+      { idx: 2, x: 2.15,  h: 0.85, color: 0xd97706 }
     ];
 
-    sortedPlayers.slice(0, 4).forEach((p, idx) => {
-      const s = spots[idx];
+    top3Spots.forEach(s => {
+      const p = sortedPlayers[s.idx];
+      if (!p) return;
+
       const box = new THREE.Mesh(
         new THREE.BoxGeometry(1.75, s.h, 1.75),
-        new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.4 })
+        new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.38 })
       );
       box.position.set(s.x, s.h / 2, -0.6);
       box.castShadow = true;
@@ -4646,12 +4739,18 @@ const World3D = {
       const char = this.createCharacter('medic', new THREE.Color(p.color).getHex());
       char.position.set(s.x, s.h, -0.6);
       this.worldGroup.add(char);
-      this.podiumChars.push({ mesh: char, baseY: s.h, isWinner: idx === 0, phase: idx * 1.1 });
+      this.podiumChars.push({
+        mesh: char,
+        baseX: s.x,
+        baseY: s.h,
+        rank: s.idx,
+        phase: s.idx * 1.4
+      });
     });
 
     const house = this.createCharacter('house');
-    house.position.set(3.8, 0, 1.2);
-    house.rotation.y = -0.6;
+    house.position.set(3.9, 0, 1.35);
+    house.rotation.y = -0.55;
     this.worldGroup.add(house);
   },
 
@@ -4854,13 +4953,18 @@ const World3D = {
     }
 
     if (this.mode === 'podium') {
+      // Celebración efusiva del Top 3 en el podio 3D
       for (const pc of this.podiumChars) {
-        if (pc.isWinner) {
-          pc.mesh.position.y = pc.baseY + Math.abs(Math.sin(t * 5.2 + pc.phase)) * 0.24;
-          if (pc.mesh.userData.armL) pc.mesh.userData.armL.rotation.z = 2.3;
-          if (pc.mesh.userData.armR) pc.mesh.userData.armR.rotation.z = -2.3;
-        } else {
-          pc.mesh.position.y = pc.baseY + Math.sin(t * 2.4 + pc.phase) * 0.02;
+        const wildBounce = Math.abs(Math.sin(t * (pc.rank === 0 ? 11.5 : 9.2) + pc.phase)) * (pc.rank === 0 ? 0.52 : 0.34);
+        const wildSpin = Math.sin(t * 6.5 + pc.phase) * 0.55;
+        const armWave = Math.sin(t * 15 + pc.phase) * 0.65;
+        pc.mesh.position.y = pc.baseY + wildBounce;
+        pc.mesh.rotation.y = wildSpin;
+        if (pc.mesh.userData.armL) {
+          pc.mesh.userData.armL.rotation.z = 2.35 + armWave;
+        }
+        if (pc.mesh.userData.armR) {
+          pc.mesh.userData.armR.rotation.z = -2.35 - armWave;
         }
       }
     }
@@ -4870,7 +4974,7 @@ const World3D = {
 };
 
 // ============================================================================
-// ESTADO DE LA APLICACIÓN Y MODOS DE JUEGO (INDIVIDUAL, EQUIPOS, AULA EN VIVO)
+// ESTADO DE LA APLICACIÓN Y MODOS DE JUEGO (HASTA 10 JUGADORES / EQUIPOS)
 // ============================================================================
 let gameState = {
   screen: 'lobby', // 'lobby' | 'quiz' | 'summary' | 'student_pad'
@@ -4879,7 +4983,11 @@ let gameState = {
   selectedZone: 0,
   mixZones: [1, 2, 3, 4, 5, 6, 7, 8],
   soloName: 'Guardia Radiológica',
-  vsNames: ['Equipo RX', 'Equipo TC', 'Equipo RM', 'Equipo MN'],
+  vsCount: 4,
+  vsNames: [
+    'Equipo 1 · RX', 'Equipo 2 · TC', 'Equipo 3 · RM', 'Equipo 4 · MN', 'Equipo 5 · ECO',
+    'Equipo 6 · PET', 'Equipo 7 · MAMO', 'Equipo 8 · DXA', 'Equipo 9 · ARCO', 'Equipo 10 · UCI'
+  ],
   noTimer: false,
   cases: [],
   qIndex: 0,
@@ -4891,7 +4999,6 @@ let gameState = {
   maxTime: 30,
   timerId: null,
   isDark: false,
-  // Modo Manos Libres Aula
   roomCode: '',
   isHost: false,
   studentUid: '',
@@ -4937,6 +5044,12 @@ function setLobbyMode(m) {
   SoundFX.init();
   SoundFX.sfxClick();
   gameState.lobbyMode = m;
+  render();
+}
+
+function changeVsCount(delta) {
+  SoundFX.sfxClick();
+  gameState.vsCount = Math.max(2, Math.min(10, gameState.vsCount + delta));
   render();
 }
 
@@ -5011,9 +5124,9 @@ function startSession(forcedZone = null) {
       correct: 0
     }];
   } else if (gameState.lobbyMode === 'vs') {
-    gameState.players = gameState.vsNames.slice(0, 4).map((n, i) => ({
-      name: n.trim() || `Equipo ${i + 1}`,
-      color: TEAM_COLORS[i],
+    gameState.players = gameState.vsNames.slice(0, gameState.vsCount).map((n, i) => ({
+      name: n.trim() || `Jugador ${i + 1}`,
+      color: TEAM_COLORS[i % TEAM_COLORS.length],
       score: 0,
       streak: 0,
       correct: 0
@@ -5164,7 +5277,10 @@ async function hostCreateLiveRoom() {
   showToast(`Sala de aula ${code} lista`);
 
   window.CloudSync.listenRoom(code, data => {
-    gameState.players = data.players || [];
+    gameState.players = (data.players || []).map((p, idx) => ({
+      ...p,
+      color: p.color || TEAM_COLORS[idx % TEAM_COLORS.length]
+    }));
     if (
       gameState.screen === 'quiz' &&
       !gameState.answered &&
@@ -5187,7 +5303,7 @@ async function hostCreateLiveRoom() {
 
 function launchLiveQuiz() {
   if (gameState.players.length === 0) {
-    showToast('Espera a que se conecte al menos 1 equipo/alumno desde su móvil.');
+    showToast('Espera a que se conecte al menos 1 jugador desde su móvil.');
     return;
   }
   startSession(gameState.selectedZone);
@@ -5220,7 +5336,10 @@ async function studentJoinLiveRoom() {
     const prevQ = gameState.qIndex;
     gameState.qIndex = data.questionIndex || 0;
     gameState.turnIdx = data.turnIdx || 0;
-    gameState.players = data.players || [];
+    gameState.players = (data.players || []).map((p, idx) => ({
+      ...p,
+      color: p.color || TEAM_COLORS[idx % TEAM_COLORS.length]
+    }));
     gameState.answered = Boolean(data.answered);
     if (prevQ !== gameState.qIndex || !data.answered) {
       gameState.studentChosenIdx = -1;
@@ -5268,18 +5387,18 @@ function renderLobby(app) {
       <div class="glass-box lobby-drawer">
         <div class="drawer-header" onclick="toggleDrawer()">
           <div>
-            <div style="font-size:0.88rem;font-weight:800;">Configurar Turno Hospitalario</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">Pulsa un pabellón 3D o elige tema abajo</div>
+            <div style="font-size:0.86rem;font-weight:800;">Configurar Turno Hospitalario</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600;">Pulsa un pabellón 3D o elige tema abajo</div>
           </div>
           <button type="button" class="drawer-toggle-btn">${gameState.drawerOpen ? '▼ Ocultar' : '▲ Abrir'}</button>
         </div>
 
         ${gameState.drawerOpen ? `
-          <div style="margin-top:12px;">
+          <div style="margin-top:10px;">
             <div class="mode-tabs">
-              <button type="button" class="mode-tab ${gameState.lobbyMode === 'solo' ? 'active' : ''}" onclick="setLobbyMode('solo')">👤 Individual</button>
-              <button type="button" class="mode-tab ${gameState.lobbyMode === 'vs' ? 'active' : ''}" onclick="setLobbyMode('vs')">⚔️ Equipos</button>
-              <button type="button" class="mode-tab ${gameState.lobbyMode === 'live' ? 'active' : ''}" onclick="setLobbyMode('live')">📱 Manos Libres</button>
+              <button type="button" class="mode-tab ${gameState.lobbyMode === 'solo' ? 'active' : ''}" onclick="setLobbyMode('solo')">👤 Solo</button>
+              <button type="button" class="mode-tab ${gameState.lobbyMode === 'vs' ? 'active' : ''}" onclick="setLobbyMode('vs')">⚔️ Hasta 10</button>
+              <button type="button" class="mode-tab ${gameState.lobbyMode === 'live' ? 'active' : ''}" onclick="setLobbyMode('live')">📱 Pulsador</button>
             </div>
 
             ${gameState.lobbyMode === 'solo' ? `
@@ -5287,13 +5406,22 @@ function renderLobby(app) {
             ` : ''}
 
             ${gameState.lobbyMode === 'vs' ? `
-              <div class="vs-players-grid">
-                ${gameState.vsNames.map((n, i) => `
-                  <div class="vs-input-wrap">
-                    <span class="dot-color" style="background:${TEAM_COLORS[i]}"></span>
-                    <input value="${n}" oninput="gameState.vsNames[${i}]=this.value" placeholder="Equipo ${i + 1}">
+              <div>
+                <div class="count-bar">
+                  <span>Jugadores / Equipos: ${gameState.vsCount} / 10</span>
+                  <div class="count-stepper">
+                    <button type="button" class="step-btn" onclick="changeVsCount(-1)">-</button>
+                    <button type="button" class="step-btn" onclick="changeVsCount(1)">+</button>
                   </div>
-                `).join('')}
+                </div>
+                <div class="vs-players-grid">
+                  ${gameState.vsNames.slice(0, gameState.vsCount).map((n, i) => `
+                    <div class="vs-input-wrap" style="border-color:${TEAM_COLORS[i % TEAM_COLORS.length]}">
+                      <span class="dot-color" style="background:${TEAM_COLORS[i % TEAM_COLORS.length]}"></span>
+                      <input value="${n}" oninput="gameState.vsNames[${i}]=this.value" placeholder="Jugador ${i + 1}">
+                    </div>
+                  `).join('')}
+                </div>
               </div>
             ` : ''}
 
@@ -5301,23 +5429,25 @@ function renderLobby(app) {
               <div style="margin-bottom:8px;">
                 ${!gameState.roomCode ? `
                   <button type="button" class="btn-next" style="margin-bottom:8px;" onclick="hostCreateLiveRoom()">🖥️ Crear Sala en Pizarra (Host)</button>
-                  <div style="display:grid;grid-template-columns:92px 1fr;gap:6px;margin-bottom:6px;">
+                  <div style="font-size:0.7rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">SOLO PULSADOR MÓVIL (CONECTADO A LA PIZARRA):</div>
+                  <div style="display:grid;grid-template-columns:86px 1fr;gap:6px;margin-bottom:6px;">
                     <input id="live-code-in" class="team-input" maxlength="4" placeholder="Código">
-                    <input id="live-name-in" class="team-input" placeholder="Tu equipo / nombre">
+                    <input id="live-name-in" class="team-input" placeholder="Tu nombre o equipo">
                   </div>
-                  <button type="button" class="icon-btn" style="width:100%;justify-content:center;" onclick="studentJoinLiveRoom()">📲 Conectar Mando Móvil</button>
+                  <button type="button" class="icon-btn" style="width:100%;justify-content:center;" onclick="studentJoinLiveRoom()">📲 Entrar como Pulsador Móvil</button>
                 ` : `
                   <div class="room-code-box">
                     <div>
                       <div style="font-size:0.68rem;font-weight:800;color:var(--text-muted);">CÓDIGO DE SALA EN VIVO</div>
                       <div class="room-code-digits">${gameState.roomCode}</div>
                     </div>
-                    <span style="font-size:0.75rem;font-weight:800;">${gameState.players.length}/4 equipos</span>
+                    <span style="font-size:0.75rem;font-weight:800;">${gameState.players.length}/10 conect.</span>
                   </div>
                   <div class="connected-chips">
-                    ${gameState.players.map(p => `
-                      <span class="connected-chip"><span class="dot-color" style="background:${p.color}"></span>${p.name}</span>
-                    `).join('')}
+                    ${gameState.players.map((p, idx) => {
+                      const col = p.color || TEAM_COLORS[idx % TEAM_COLORS.length];
+                      return `<span class="connected-chip" style="--chip-color:${col}"><span class="dot-color" style="background:${col}"></span>${p.name}</span>`;
+                    }).join('')}
                   </div>
                 `}
               </div>
@@ -5374,13 +5504,16 @@ function renderQuiz(app) {
     <div class="game-shell">
       <div class="hud-strip">
         <div class="scoreboard-row">
-          ${gameState.players.map((p, i) => `
-            <div class="player-pill ${i === gameState.turnIdx ? 'active-turn' : ''}" style="--pcolor:${p.color}">
-              <span class="dot-color" style="background:${p.color}"></span>
-              <span>${p.name}</span>
-              <span style="color:var(--accent);font-weight:800;">${p.score} pts</span>
-            </div>
-          `).join('')}
+          ${gameState.players.map((p, i) => {
+            const pCol = p.color || TEAM_COLORS[i % TEAM_COLORS.length];
+            return `
+              <div class="player-pill ${i === gameState.turnIdx ? 'active-turn' : ''}" style="--pcolor:${pCol};border-color:${pCol}">
+                <span class="dot-color" style="background:${pCol}"></span>
+                <span>${p.name}</span>
+                <span style="color:${pCol};font-weight:800;">${p.score} pts</span>
+              </div>
+            `;
+          }).join('')}
         </div>
 
         <div class="metrics-row">
@@ -5443,25 +5576,68 @@ function renderQuiz(app) {
 
 function renderSummary(app) {
   const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+  const medals = ['🥇 1º', '🥈 2º', '🥉 3º'];
+  const top3 = sorted.slice(0, 3);
+
   app.innerHTML = `
     <div class="summary-card">
-      <div style="font-size:1.25rem;font-weight:800;margin-bottom:4px;">🏆 Resultados Finales del Turno</div>
-      <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Clasificación de precisión asistencial y seguridad radiológica</div>
-
-      <div class="podium-list">
-        ${sorted.map((p, idx) => `
-          <div class="podium-item ${idx === 0 ? 'winner' : ''}">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span>${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '🎖️'}</span>
-              <span class="dot-color" style="background:${p.color}"></span>
-              <span>${p.name}</span>
-            </div>
-            <div>${p.correct}/${gameState.cases.length} aciertos · <span style="color:var(--accent);">${p.score} pts</span></div>
-          </div>
-        `).join('')}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:1.18rem;font-weight:800;">🎉 ¡Podio 3D Top 3 y Clasificación Final!</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Los 3 primeros celebran en el podio 3D · Tabla completa hasta 10 jugadores</div>
+        </div>
+        <button type="button" class="btn-next" style="width:auto;padding:9px 16px;" onclick="goLobby()">🏥 Volver al Hospital</button>
       </div>
 
-      <button type="button" class="btn-next" onclick="goLobby()">🏥 Volver al Complejo Hospitalario</button>
+      <div class="top3-cards">
+        ${top3.map((p, idx) => {
+          const pCol = p.color || TEAM_COLORS[idx % TEAM_COLORS.length];
+          return `
+            <div class="top3-box" style="--p-color:${pCol}">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.78rem;font-weight:800;">
+                <span>${medals[idx]}</span>
+                <span style="color:${pCol};">${p.score} pts</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:800;">
+                <span class="dot-color" style="background:${pCol}"></span>
+                <span>${p.name}</span>
+              </div>
+              <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">${p.correct}/${gameState.cases.length} aciertos</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="standings-table-wrap">
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador / Equipo</th>
+              <th>Aciertos</th>
+              <th>Puntuación</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted.map((p, idx) => {
+              const pCol = p.color || TEAM_COLORS[idx % TEAM_COLORS.length];
+              return `
+                <tr>
+                  <td style="font-weight:800;">${idx + 1}º</td>
+                  <td>
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;">
+                      <span class="dot-color" style="background:${pCol}"></span>
+                      ${p.name}
+                    </span>
+                  </td>
+                  <td style="font-weight:700;">${p.correct}/${gameState.cases.length}</td>
+                  <td style="font-weight:800;color:${pCol};">${p.score} pts</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
     </div>
   `;
 }
@@ -5471,71 +5647,73 @@ function renderStudentPad(app) {
   const colors = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981'];
   const activePlayer = gameState.players[gameState.turnIdx];
   const isMyTurn = activePlayer && activePlayer.uid === gameState.studentUid;
-  const me = gameState.players.find(p => p.uid === gameState.studentUid) || { name: gameState.studentName, score: 0 };
+  const me = gameState.players.find(p => p.uid === gameState.studentUid) || { name: gameState.studentName, score: 0, color: TEAM_COLORS[0] };
+  const myCol = me.color || TEAM_COLORS[0];
 
   app.innerHTML = `
     <div class="student-pad">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div>
-          <div style="font-size:1rem;font-weight:800;">📱 ${me.name}</div>
-          <div style="font-size:0.76rem;color:var(--text-muted);font-weight:700;">Sala ${gameState.roomCode} · ${me.score} pts</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dot-color" style="background:${myCol};width:14px;height:14px;"></span>
+          <div>
+            <div style="font-size:0.96rem;font-weight:800;">📲 ${me.name}</div>
+            <div style="font-size:0.74rem;color:var(--text-muted);font-weight:700;">Pulsador · Sala ${gameState.roomCode} · ${me.score} pts</div>
+          </div>
         </div>
         <button type="button" class="icon-btn" onclick="goLobby()">Salir</button>
       </div>
 
       ${gameState.liveStatus === 'lobby' || !gameState.cases[gameState.qIndex] ? `
-        <div style="margin:auto;text-align:center;padding:20px;">
-          <div style="font-size:2.4rem;margin-bottom:8px;">🏥</div>
-          <div style="font-size:1.1rem;font-weight:800;">¡Conectado a la pizarra!</div>
-          <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">Espera a que el profesor abra una sala clínica...</div>
+        <div style="margin:auto;text-align:center;padding:18px;">
+          <div style="font-size:2.2rem;margin-bottom:8px;">📲</div>
+          <div style="font-size:1.05rem;font-weight:800;">Pulsador conectado a la pizarra</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">Mira la pizarra principal y espera tu turno para pulsar A, B, C o D.</div>
         </div>
       ` : `
-        <div style="margin-top:8px;font-size:0.86rem;font-weight:800;text-align:center;">
-          ${isMyTurn ? '🎯 ¡ES TU TURNO! Pulsa en la pantalla:' : `⏳ Turno de: ${activePlayer ? activePlayer.name : 'otro equipo'}`}
+        <div style="font-size:0.84rem;font-weight:800;text-align:center;">
+          ${isMyTurn ? '🎯 ¡ES TU TURNO! Pulsa A, B, C o D:' : `⏳ Turno de: ${activePlayer ? activePlayer.name : 'otro equipo'}`}
         </div>
         <div class="student-grid">
           ${letters.map((l, idx) => `
             <button type="button" class="student-btn"
-              style="background:${colors[idx]};${gameState.studentChosenIdx === idx ? 'outline:4px solid #ffffff;' : ''}"
+              style="background:${colors[idx]};${gameState.studentChosenIdx === idx ? 'outline:4px solid #0f172a;' : ''}"
               ${!isMyTurn || gameState.answered || gameState.studentChosenIdx !== -1 ? 'disabled' : ''}
               onclick="studentTapOption(${idx})">
-              <span style="font-size:2.1rem;">${l}</span>
-              <span style="font-size:0.8rem;">Opción ${l}</span>
+              <span style="font-size:2rem;line-height:1;">${l}</span>
+              <span style="font-size:0.78rem;opacity:0.95;">Pulsar ${l}</span>
             </button>
           `).join('')}
         </div>
       `}
 
-      <div style="text-align:center;font-size:0.74rem;color:var(--text-muted);font-weight:600;">
-        Turno en Radiaciones · Mando Manos Libres
+      <div style="text-align:center;font-size:0.72rem;color:var(--text-muted);font-weight:600;">
+        Mando pulsador sincronizado con la aplicación principal
       </div>
     </div>
   `;
 }
 
 window.onload = function () {
+  const isMobileScreen = window.matchMedia('(max-width: 768px)').matches;
+  if (isMobileScreen) {
+    document.body.classList.add('mobile-compact');
+    gameState.drawerOpen = false;
+  }
+  window.addEventListener('resize', () => {
+    document.body.classList.toggle('mobile-compact', window.matchMedia('(max-width: 768px)').matches);
+  });
+
   World3D.init();
   render();
 
-  // Registra un Service Worker ligero mediante Blob en contextos seguros (HTTPS / GitHub Pages)
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    const swCode = `
-      self.addEventListener('install', event => {
-        self.skipWaiting();
-      });
-      self.addEventListener('activate', event => {
-        event.waitUntil(self.clients.claim());
-      });
-      self.addEventListener('fetch', event => {
-        if (event.request.method !== 'GET') return;
-        event.respondWith(
-          fetch(event.request).catch(() => caches.match(event.request))
-        );
-      });
-    `;
-    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(swBlob);
-    navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+  const params = new URLSearchParams(location.search);
+  const quickCode = (params.get('mando') || params.get('pulsador') || '').trim().toUpperCase();
+  if (quickCode) {
+    gameState.lobbyMode = 'live';
+    gameState.drawerOpen = true;
+    render();
+    const codeIn = $('live-code-in');
+    if (codeIn) codeIn.value = quickCode;
   }
 };
 </script>
