@@ -48,9 +48,13 @@
     height: 100%;
     overflow: hidden;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: #dbeafe;
+    background: #e6eef7;
     color: var(--text-main);
     user-select: none;
+  }
+
+  body.dark-mode {
+    background: #0c1322;
   }
 
   body.dark-mode {
@@ -724,12 +728,13 @@
     pointer-events: auto;
     max-width: 760px;
     width: 100%;
-    margin: auto;
+    margin: auto auto 0 auto;
     background: var(--bg-glass);
-    backdrop-filter: blur(22px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-subtle);
     border-radius: 24px;
-    padding: 24px;
+    padding: 20px 22px;
     box-shadow: var(--shadow-glass);
   }
 
@@ -737,14 +742,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin: 14px 0 18px 0;
+    margin: 12px 0 16px 0;
   }
 
   .podium-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 14px;
+    padding: 10px 14px;
     border-radius: 14px;
     background: var(--bg-inner);
     border: 1.5px solid var(--border-subtle);
@@ -831,7 +836,7 @@ const ZONES = {
     desc: 'Combina casos clínicos de los temas que selecciones en el complejo hospitalario.',
     icon: '🎲',
     hex: '#6366f1',
-    color: 0x6366f1,
+    color: 0x9aa5d6,
     roomType: 'mixto'
   },
   1: {
@@ -842,7 +847,7 @@ const ZONES = {
     desc: 'Organización del SNS, niveles asistenciales, cartera de servicios y gestión de calidad.',
     icon: '🏥',
     hex: '#0284c7',
-    color: 0x0284c7,
+    color: 0x7ba8cc,
     roomType: 'calidad'
   },
   2: {
@@ -853,7 +858,7 @@ const ZONES = {
     desc: 'Recepción del paciente, historia clínica, consentimiento informado y confidencialidad.',
     icon: '📋',
     hex: '#0d9488',
-    color: 0x0d9488,
+    color: 0x76b8b0,
     roomType: 'acogida'
   },
   3: {
@@ -864,7 +869,7 @@ const ZONES = {
     desc: 'Empatía, escucha activa, manejo de ansiedad, claustrofobia y paciente pediátrico.',
     icon: '💬',
     hex: '#f59e0b',
-    color: 0xf59e0b,
+    color: 0xd9b07c,
     roomType: 'comunicacion'
   },
   4: {
@@ -875,7 +880,7 @@ const ZONES = {
     desc: 'Constantes vitales, reconocimiento de parada cardiorrespiratoria, RCP y uso del DESA.',
     icon: '🚑',
     hex: '#ef4444',
-    color: 0xef4444,
+    color: 0xd48c8c,
     roomType: 'svb'
   },
   5: {
@@ -886,7 +891,7 @@ const ZONES = {
     desc: 'Ergonomía postural, transferencias seguras, inmovilización y preparación previa.',
     icon: '🛏️',
     hex: '#3b82f6',
-    color: 0x3b82f6,
+    color: 0x86addb,
     roomType: 'movilizacion'
   },
   6: {
@@ -897,7 +902,7 @@ const ZONES = {
     desc: 'Dispositivos de oxígeno, sondaje vesical/nasogástrico, drenajes y bolsas de ostomía.',
     icon: '🫁',
     hex: '#ec4899',
-    color: 0xec4899,
+    color: 0xcf97b3,
     roomType: 'equipos'
   },
   7: {
@@ -908,7 +913,7 @@ const ZONES = {
     desc: 'Medios de contraste yodados/gadolinio, nefroprotección, extravasación y reacciones adversas.',
     icon: '💉',
     hex: '#8b5cf6',
-    color: 0x8b5cf6,
+    color: 0xa699cf,
     roomType: 'contrastes'
   },
   8: {
@@ -919,7 +924,7 @@ const ZONES = {
     desc: 'Lavado de manos, EPIs, aislamientos hospitalarios y segregación de residuos biosanitarios.',
     icon: '🧤',
     hex: '#10b981',
-    color: 0x10b981,
+    color: 0x7eb8a0,
     roomType: 'aislamiento'
   }
 };
@@ -2970,15 +2975,19 @@ const World3D = {
   pavilions: [],
   pins: [],
   characters: [],
+  movingVehicles: [],
+  podiumChars: [],
+  medicsOutside: [],
+  hubHouse: null,
+  hubWalk: null,
   activePatient: null,
   houseChar: null,
   isCprScene: false,
   reactionState: 'idle',
-  reactionTimer: 0,
   leaveCallback: null,
   camTheta: 0,
   camPhi: 0.92,
-  camRadius: 27,
+  camRadius: 27.5,
   camTarget: new THREE.Vector3(0, 0, 0),
   isDragging: false,
   dragMoved: false,
@@ -2986,59 +2995,64 @@ const World3D = {
   raycaster: new THREE.Raycaster(),
   mouse: new THREE.Vector2(),
   hoveredZone: null,
-  mode: 'hub',
   clock: new THREE.Clock(),
 
   init() {
     const container = $('canvas-container');
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xdbeafe);
-    this.scene.fog = new THREE.Fog(0xdbeafe, 42, 92);
+    if (!container) return;
 
-    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0xe6eef7);
+    this.scene.fog = new THREE.FogExp2(0xe6eef7, 0.0095);
+
+    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 220);
+    this.resetCamera('hub');
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.94;
-    container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
 
-    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x94a3b8, 0.68);
-    hemi.position.set(0, 30, 0);
-    this.scene.add(hemi);
+    const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x8b98a8, 0.78);
+    hemiLight.position.set(0, 30, 0);
+    this.scene.add(hemiLight);
 
-    const dir = new THREE.DirectionalLight(0xfffbeb, 0.56);
-    dir.position.set(16, 28, 18);
-    dir.castShadow = true;
-    dir.shadow.mapSize.set(2048, 2048);
-    dir.shadow.camera.near = 2;
-    dir.shadow.camera.far = 75;
-    const d = 24;
-    dir.shadow.camera.left = -d;
-    dir.shadow.camera.right = d;
-    dir.shadow.camera.top = d;
-    dir.shadow.camera.bottom = -d;
-    this.scene.add(dir);
+    const dirLight = new THREE.DirectionalLight(0xf8fafc, 0.54);
+    dirLight.position.set(18, 34, 22);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 95;
+    const d = 26;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    this.scene.add(dirLight);
 
     this.worldGroup = new THREE.Group();
     this.scene.add(this.worldGroup);
 
-    this.buildHospitalHub();
     this.bindEvents();
+    this.buildHub();
     this.animate();
   },
 
   setDarkTheme(isDark) {
     if (!this.scene) return;
-    const bg = isDark ? 0x070d19 : 0xcbd5e1;
-    this.scene.background = new THREE.Color(bg);
-    this.scene.fog = new THREE.Fog(bg, 40, 90);
-    if (this.renderer) {
-      this.renderer.toneMappingExposure = isDark ? 0.92 : 0.94;
-    }
+    const bgHex = isDark ? 0x0c1322 : 0xe6eef7;
+    this.scene.background = new THREE.Color(bgHex);
+    this.scene.fog = new THREE.FogExp2(bgHex, 0.0095);
+  },
+
+  setDarkTheme(isDark) {
+    if (!this.scene) return;
+    const bgHex = isDark ? 0x0c1322 : 0xd5dfe9;
+    this.scene.background = new THREE.Color(bgHex);
+    this.scene.fog = new THREE.FogExp2(bgHex, 0.0095);
   },
 
   clearWorld() {
@@ -3048,6 +3062,11 @@ const World3D = {
     }
     this.pavilions = [];
     this.characters = [];
+    this.movingVehicles = [];
+    this.podiumChars = [];
+    this.medicsOutside = [];
+    this.hubHouse = null;
+    this.hubWalk = null;
     this.activePatient = null;
     this.houseChar = null;
     this.isCprScene = false;
@@ -3065,6 +3084,11 @@ const World3D = {
       this.camPhi = 1.15;
       this.camRadius = 13.8;
       this.camTarget.set(0.35, -1.42, -1.5);
+    } else if (m === 'podium') {
+      this.camTheta = 0;
+      this.camPhi = 1.16;
+      this.camRadius = 11.5;
+      this.camTarget.set(0, -0.5, -0.5);
     } else {
       this.camTheta = 0;
       this.camPhi = 0.92;
@@ -3073,26 +3097,28 @@ const World3D = {
     }
   },
 
-  detectSpeakerRole(speakerName = '') {
-    const s = speakerName.toLowerCase();
-    if (s.includes('abuela') || s.includes('abuelo') || s.includes('anciano')) return 'grandma';
-    if (s.includes('niño') || s.includes('niña') || s.includes('pediátrico') || s.includes('lactante')) return 'child';
-    if (s.includes('mujer') || s.includes('madre') || s.includes('embarazada') || s.includes('enfermera') || s.includes('supervisora') || s.includes('directora') || s.includes('tutora') || s.includes('abogada') || s.includes('gestora') || s.includes('coordinadora') || s.includes('psicóloga')) return 'woman';
-    return 'patient';
-  },
-
-  createCharacter(role = 'patient', coatHex = 0x38bdf8) {
+  createCharacter(role = 'patient', coatColorHex = null) {
     const g = new THREE.Group();
     const isHouse = role === 'house';
+    const isMedic = role === 'medic';
     const isChild = role === 'child';
-    const isGrandma = role === 'grandma';
-    const isWoman = role === 'woman';
-
     const scale = isChild ? 0.72 : 1.0;
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
-    const bodyColor = isHouse ? 0xf8fafc : coatHex;
+
+    let bodyColor = 0x38bdf8;
+    if (coatColorHex !== null) {
+      bodyColor = coatColorHex;
+    } else if (isHouse) {
+      bodyColor = 0xf8fafc;
+    } else if (isMedic) {
+      bodyColor = 0x0d9488;
+    }
+
+    const skinColors = [0xfcd5b5, 0xf1c27d, 0xe0ac69, 0xc68642];
+    const skinColor = isHouse ? 0xf1c27d : skinColors[Math.floor(Math.random() * skinColors.length)];
+
     const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.55 });
-    const legMat = new THREE.MeshStandardMaterial({ color: isHouse ? 0x1e293b : 0x475569, roughness: 0.7 });
+    const legMat = new THREE.MeshStandardMaterial({ color: isHouse ? 0x1e3a8a : 0x334155, roughness: 0.7 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.5 });
 
     const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.55, 10), legMat);
     legL.position.set(-0.14, 0.28, 0);
@@ -3103,11 +3129,33 @@ const World3D = {
     legR.position.set(0.14, 0.28, 0);
     legR.castShadow = true;
     g.add(legR);
+    g.userData.legL = legL;
+    g.userData.legR = legR;
 
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.76, 14), bodyMat);
     torso.position.y = 0.92;
     torso.castShadow = true;
     g.add(torso);
+
+    // Brazos articulados estilo Mii
+    const armGeo = new THREE.CylinderGeometry(0.075, 0.068, 0.56, 10);
+    const armL = new THREE.Group();
+    armL.position.set(-0.34, 1.24, 0);
+    const armLMesh = new THREE.Mesh(armGeo, bodyMat);
+    armLMesh.position.y = -0.24;
+    armLMesh.castShadow = true;
+    armL.add(armLMesh);
+
+    const armR = new THREE.Group();
+    armR.position.set(0.34, 1.24, 0);
+    const armRMesh = new THREE.Mesh(armGeo, bodyMat);
+    armRMesh.position.y = -0.24;
+    armRMesh.castShadow = true;
+    armR.add(armRMesh);
+
+    g.add(armL, armR);
+    g.userData.armL = armL;
+    g.userData.armR = armR;
 
     if (isHouse) {
       const shirt = new THREE.Mesh(
@@ -3117,20 +3165,23 @@ const World3D = {
       shirt.position.set(0, 0.94, 0.27);
       g.add(shirt);
 
+      const caneGroup = new THREE.Group();
+      caneGroup.position.set(0.42, 0.46, 0.18);
       const cane = new THREE.Mesh(
         new THREE.CylinderGeometry(0.032, 0.028, 0.92, 8),
         new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.45 })
       );
-      cane.position.set(0.42, 0.46, 0.18);
       cane.rotation.z = -0.08;
-      g.add(cane);
+      caneGroup.add(cane);
 
       const handle = new THREE.Mesh(
         new THREE.BoxGeometry(0.16, 0.06, 0.06),
         new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.4 })
       );
-      handle.position.set(0.44, 0.91, 0.18);
-      g.add(handle);
+      handle.position.set(0.02, 0.45, 0);
+      caneGroup.add(handle);
+      g.add(caneGroup);
+      g.userData.cane = caneGroup;
     }
 
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), skinMat);
@@ -3138,567 +3189,770 @@ const World3D = {
     head.castShadow = true;
     g.add(head);
 
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat);
-    eyeL.position.set(-0.09, 1.56, 0.23);
-    const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat);
-    eyeR.position.set(0.09, 1.56, 0.23);
-    g.add(eyeL, eyeR);
-
     if (isHouse) {
       const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.275, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.54),
-        new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.85 })
+        new THREE.SphereGeometry(0.265, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
       );
       hair.position.y = 1.56;
       g.add(hair);
-    } else if (isGrandma) {
-      const grayHair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.275, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 })
+
+      const beard = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.18, 0.16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 })
       );
-      grayHair.position.y = 1.56;
-      const bun = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 10, 10),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 })
-      );
-      bun.position.set(0, 1.72, -0.22);
-      g.add(grayHair, bun);
-    } else if (isChild) {
-      const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.27, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
-        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 })
-      );
-      cap.position.y = 1.56;
-      g.add(cap);
-    } else if (isWoman) {
-      const wHair = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.3, 0.36, 14, 1, true),
-        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8, side: THREE.DoubleSide })
-      );
-      wHair.position.set(0, 1.52, -0.03);
-      g.add(wHair);
+      beard.position.set(0, 1.42, 0.05);
+      g.add(beard);
     }
 
-    g.scale.setScalar(scale);
-    g.userData.baseY = 0;
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), eyeMat);
+    eyeL.position.set(-0.09, 1.56, 0.23);
+    const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), eyeMat);
+    eyeR.position.set(0.09, 1.56, 0.23);
+    g.add(eyeL, eyeR);
+
+    // Lágrimas animadas (ocultas por defecto)
+    const tearMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const tearL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), tearMat);
+    tearL.position.set(-0.11, 1.48, 0.25);
+    tearL.visible = false;
+    const tearR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), tearMat);
+    tearR.position.set(0.11, 1.48, 0.25);
+    tearR.visible = false;
+    g.add(tearL, tearR);
+    g.userData.tearL = tearL;
+    g.userData.tearR = tearR;
+
+    g.scale.set(scale, scale, scale);
+    return g;
+  },
+
+  createSanitarioUniforme(isKneeling = false) {
+    const g = new THREE.Group();
+    const navyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.65 });
+    const fluorMat = new THREE.MeshStandardMaterial({ color: 0xd9f99d, emissive: 0x84cc16, emissiveIntensity: 0.18, roughness: 0.45 });
+    const reflMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.5, roughness: 0.25 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.5 });
+
+    // Pantalón azul marino con banda reflectante en pierna
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, isKneeling ? 0.35 : 0.55, 10), navyMat);
+    legL.position.set(-0.14, isKneeling ? 0.18 : 0.28, 0);
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, isKneeling ? 0.35 : 0.55, 10), navyMat);
+    legR.position.set(0.14, isKneeling ? 0.18 : 0.28, 0);
+    g.add(legL, legR);
+
+    const bandLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.114, 0.114, 0.06, 10), reflMat);
+    bandLegL.position.set(-0.14, isKneeling ? 0.14 : 0.2, 0);
+    const bandLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.114, 0.114, 0.06, 10), reflMat);
+    bandLegR.position.set(0.14, isKneeling ? 0.14 : 0.2, 0);
+    g.add(bandLegL, bandLegR);
+
+    // Chaqueta bicolor: mitad inferior azul marino y mitad superior amarillo flúor con reflectantes
+    const lowerCoat = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.32, 0.38, 14), navyMat);
+    lowerCoat.position.y = isKneeling ? 0.52 : 0.72;
+    const upperCoat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.38, 14), fluorMat);
+    upperCoat.position.y = isKneeling ? 0.90 : 1.10;
+    const chestRefl = new THREE.Mesh(new THREE.CylinderGeometry(0.304, 0.304, 0.06, 14), reflMat);
+    chestRefl.position.y = isKneeling ? 0.72 : 0.92;
+    g.add(lowerCoat, upperCoat, chestRefl);
+
+    // Brazos articulados
+    const armGeo = new THREE.CylinderGeometry(0.075, 0.068, 0.52, 10);
+    const armL = new THREE.Group();
+    armL.position.set(-0.34, isKneeling ? 1.02 : 1.22, 0);
+    const armLMesh = new THREE.Mesh(armGeo, fluorMat);
+    armLMesh.position.y = -0.22;
+    armL.add(armLMesh);
+
+    const armR = new THREE.Group();
+    armR.position.set(0.34, isKneeling ? 1.02 : 1.22, 0);
+    const armRMesh = new THREE.Mesh(armGeo, fluorMat);
+    armRMesh.position.y = -0.22;
+    armR.add(armRMesh);
+
+    g.add(armL, armR);
+    g.userData.armL = armL;
+    g.userData.armR = armR;
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), skinMat);
+    head.position.y = isKneeling ? 1.32 : 1.52;
+    g.add(head);
+
     return g;
   },
 
   createTree(x, z) {
     const t = new THREE.Group();
     const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.3, 1.4, 8),
-      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
+      new THREE.CylinderGeometry(0.18, 0.25, 1.3, 8),
+      new THREE.MeshStandardMaterial({ color: 0x8c6d53, roughness: 0.9 })
     );
-    trunk.position.y = 0.7;
+    trunk.position.y = 0.65;
     trunk.castShadow = true;
-    t.add(trunk);
 
     const crown = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(1.15, 1),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.78 })
+      new THREE.DodecahedronGeometry(0.95, 1),
+      new THREE.MeshStandardMaterial({ color: 0x6ea884, roughness: 0.78 })
     );
-    crown.position.y = 2.1;
+    crown.position.y = 1.9;
     crown.castShadow = true;
-    t.add(crown);
 
+    t.add(trunk, crown);
     t.position.set(x, 0, z);
     this.worldGroup.add(t);
   },
 
-  buildHospitalHub() {
-    this.clearWorld();
-    this.mode = 'hub';
-    this.resetCamera('hub');
+  createSamuAmbulance() {
+    const van = new THREE.Group();
+    const yellowMat = new THREE.MeshStandardMaterial({ color: 0xd4d96a, roughness: 0.55 });
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x3b8c66, roughness: 0.58 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+    const blueLightMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
 
-    // Terreno exterior suave y plataforma hospitalaria equilibrada
-    const grass = new THREE.Mesh(
-      new THREE.BoxGeometry(56, 0.4, 44),
-      new THREE.MeshStandardMaterial({ color: 0xa7d7c5, roughness: 0.92 })
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.32, 3.2), yellowMat);
+    body.position.set(0, 0.9, 0);
+    body.castShadow = true;
+    van.add(body);
+
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.8, 0.82), yellowMat);
+    hood.position.set(0, 0.64, 1.88);
+    hood.castShadow = true;
+    van.add(hood);
+
+    const windshield = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.22, 0.56),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 })
     );
-    grass.position.y = -0.35;
-    grass.receiveShadow = true;
-    this.worldGroup.add(grass);
+    windshield.position.set(0, 1.18, 1.61);
+    windshield.rotation.x = -0.22;
+    van.add(windshield);
 
-    const plaza = new THREE.Mesh(
-      new THREE.BoxGeometry(36, 0.25, 25),
-      new THREE.MeshStandardMaterial({ color: 0xd1d9e2, roughness: 0.82 })
-    );
-    plaza.position.y = -0.12;
-    plaza.receiveShadow = true;
-    this.worldGroup.add(plaza);
-
-    // Pasillos principales de circulación
-    const aisleH = new THREE.Mesh(
-      new THREE.BoxGeometry(34, 0.04, 3.6),
-      new THREE.MeshStandardMaterial({ color: 0xbfc8d4, roughness: 0.8 })
-    );
-    aisleH.position.y = 0.02;
-    this.worldGroup.add(aisleH);
-
-    const aisleV = new THREE.Mesh(
-      new THREE.BoxGeometry(3.4, 0.04, 23),
-      new THREE.MeshStandardMaterial({ color: 0xbfc8d4, roughness: 0.8 })
-    );
-    aisleV.position.y = 0.02;
-    this.worldGroup.add(aisleV);
-
-    // Árboles perimetrales
-    [[-16, -11], [-6, -11.5], [6, -11.5], [16, -11], [-16, 11], [16, 11]].forEach(([tx, tz]) => {
-      this.createTree(tx, tz);
+    [-0.71, 0.71].forEach(sx => {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.28, 3.16), greenMat);
+      stripe.position.set(sx, 0.78, 0);
+      van.add(stripe);
     });
 
-    // Helipuerto / Guardia Mixta Central
-    this.buildGuardiaCentral();
+    const sirenBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.14, 0.28), blueLightMat);
+    sirenBar.position.set(0, 1.63, 1.35);
+    van.add(sirenBar);
 
-    // 8 Pabellones temáticos diferenciados
-    const layout = [
-      { id: 1, x: -12.3, z: -6.2 },
-      { id: 2, x: -4.1,  z: -6.2 },
-      { id: 3, x: 4.1,   z: -6.2 },
-      { id: 4, x: 12.3,  z: -6.2 },
-      { id: 5, x: -12.3, z: 6.2 },
-      { id: 6, x: -4.1,  z: 6.2 },
-      { id: 7, x: 4.1,   z: 6.2 },
-      { id: 8, x: 12.3,  z: 6.2 }
+    [[-0.64, 1.15], [0.64, 1.15], [-0.64, -1.05], [0.64, -1.05]].forEach(([wx, wz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.24, 14), darkMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.32, wz);
+      van.add(wheel);
+    });
+
+    return van;
+  },
+
+  createCityCar(colorHex) {
+    const car = new THREE.Group();
+    const paint = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.48, 2.3), paint);
+    base.position.y = 0.42;
+    base.castShadow = true;
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.42, 1.25), paint);
+    cabin.position.set(0, 0.84, -0.1);
+    cabin.castShadow = true;
+    car.add(base, cabin);
+    [[-0.55, 0.72], [0.55, 0.72], [-0.55, -0.72], [0.55, -0.72]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 12), dark);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(wx, 0.24, wz);
+      car.add(w);
+    });
+    return car;
+  },
+
+  buildExtendedEnvironment() {
+    const outerGrass = new THREE.Mesh(
+      new THREE.PlaneGeometry(170, 170),
+      new THREE.MeshStandardMaterial({ color: 0xc8ded1, roughness: 0.95 })
+    );
+    outerGrass.rotation.x = -Math.PI / 2;
+    outerGrass.position.y = -0.06;
+    outerGrass.receiveShadow = true;
+    this.worldGroup.add(outerGrass);
+
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x526071, roughness: 0.88 });
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+
+    const roads = [
+      { w: 96, d: 5.5, x: 0, z: -21.5 },
+      { w: 96, d: 5.5, x: 0, z: 21.5 },
+      { w: 5.5, d: 48.5, x: -24.5, z: 0 },
+      { w: 5.5, d: 48.5, x: 24.5, z: 0 }
     ];
-
-    layout.forEach(item => {
-      this.buildHubPavilion(item.id, item.x, item.z);
+    roads.forEach(r => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(r.w, 0.04, r.d), roadMat);
+      mesh.position.set(r.x, -0.03, r.z);
+      mesh.receiveShadow = true;
+      this.worldGroup.add(mesh);
     });
 
-    this.createHubPins();
-  },
-
-  buildGuardiaCentral() {
-    const g = new THREE.Group();
-    const pad = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.55, 2.75, 0.24, 32),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
-    );
-    pad.position.y = 0.12;
-    pad.receiveShadow = true;
-    g.add(pad);
-
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(1.75, 2.15, 32),
-      new THREE.MeshStandardMaterial({ color: 0x6366f1, roughness: 0.4, side: THREE.DoubleSide })
-    );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.25;
-    g.add(ring);
-
-    const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-    const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 1.3), hMat);
-    hLeft.position.set(-0.42, 0.25, 0);
-    const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 1.3), hMat);
-    hRight.position.set(0.42, 0.25, 0);
-    const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 0.24), hMat);
-    hBar.position.set(0, 0.25, 0);
-    g.add(hLeft, hRight, hBar);
-
-    const hitMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.6, 2.6, 1.4, 20),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitMesh.position.y = 0.7;
-    hitMesh.userData.zoneId = 0;
-    g.add(hitMesh);
-
-    this.worldGroup.add(g);
-    this.pavilions.push({ zoneId: 0, group: g, hitMesh, pinPos: new THREE.Vector3(0, 1.9, 0) });
-  },
-
-  buildHubPavilion(zoneId, x, z) {
-    const zone = ZONES[zoneId];
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-
-    const w = 6.8;
-    const d = 6.2;
-    const h = 2.4;
-
-    const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.16, d),
-      new THREE.MeshStandardMaterial({ color: 0xdde3ea, roughness: 0.82 })
-    );
-    floor.position.y = 0.08;
-    floor.receiveShadow = true;
-    g.add(floor);
-
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.78 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: zone.color, roughness: 0.58 });
-
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.22), wallMat);
-    backWall.position.set(0, h / 2 + 0.1, -d / 2 + 0.11);
-    backWall.castShadow = true;
-    g.add(backWall);
-
-    const backTrim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.24, 0.28), trimMat);
-    backTrim.position.set(0, h + 0.1, -d / 2 + 0.11);
-    g.add(backTrim);
-
-    [-w / 2 + 0.11, w / 2 - 0.11].forEach(wx => {
-      const side = new THREE.Mesh(new THREE.BoxGeometry(0.22, h * 0.78, d), wallMat);
-      side.position.set(wx, (h * 0.78) / 2 + 0.1, 0);
-      side.castShadow = true;
-      g.add(side);
-    });
-
-    const frontBorder = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, 0.22), trimMat);
-    frontBorder.position.set(0, 0.16, d / 2 - 0.11);
-    g.add(frontBorder);
-
-    // Mobiliario específico distinto en cada pabellón
-    if (zoneId === 1) {
-      const table = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.65, 1.0), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-      table.position.set(0.4, 0.45, -0.3);
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.7, 14), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
-      tube.rotation.z = Math.PI / 2;
-      tube.position.set(0.4, 1.45, -0.3);
-      g.add(table, tube);
-    } else if (zoneId === 2) {
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.95, 0.9), new THREE.MeshStandardMaterial({ color: 0x0d9488 }));
-      desk.position.set(0.3, 0.58, -0.5);
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.65, 0.06), new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 }));
-      glass.position.set(0.3, 1.35, -0.5);
-      g.add(desk, glass);
-    } else if (zoneId === 3) {
-      const rug = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.05, 24), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
-      rug.position.set(0.4, 0.18, -0.2);
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.8), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-      chair.position.set(1.1, 0.5, -0.3);
-      g.add(rug, chair);
-    } else if (zoneId === 4) {
-      const cart = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.95, 0.75), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      cart.position.set(0.9, 0.6, -1.1);
-      const mat = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.1), new THREE.MeshStandardMaterial({ color: 0xfecaca }));
-      mat.position.set(0.4, 0.22, 0.4);
-      g.add(cart, mat);
-    } else if (zoneId === 5) {
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.6, 0.95), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
-      bed.position.set(0.5, 0.44, -0.2);
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.55), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-      board.position.set(0.5, 0.78, -0.2);
-      g.add(bed, board);
-    } else if (zoneId === 6) {
-      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.35, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      tank.position.set(1.3, 0.82, -1.1);
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.58, 0.9), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-      bed.position.set(0.2, 0.42, 0.1);
-      g.add(tank, bed);
-    } else if (zoneId === 7) {
-      const gantry = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.28, 12, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      gantry.position.set(0.5, 1.25, -0.7);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.3, 12, 24), trimMat);
-      ring.scale.set(1, 1, 0.4);
-      ring.position.set(0.5, 1.25, -0.66);
-      const table = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 2.2), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-      table.position.set(0.5, 0.42, 0.35);
-      g.add(gantry, ring, table);
-    } else if (zoneId === 8) {
-      [0xfacc15, 0xef4444, 0x3b82f6].forEach((bc, idx) => {
-        const bin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.55), new THREE.MeshStandardMaterial({ color: bc }));
-        bin.position.set(0.2 + idx * 0.75, 0.56, -1.0);
-        g.add(bin);
+    for (let lx = -42; lx <= 42; lx += 5) {
+      [-21.5, 21.5].forEach(rz => {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.05, 0.16), lineMat);
+        dash.position.set(lx, -0.02, rz);
+        this.worldGroup.add(dash);
       });
     }
 
-    // House presente en todos los pabellones
-    const house = this.createCharacter('house');
-    house.scale.setScalar(0.84);
-    house.position.set(-1.65, 0.16, 0.35);
-    g.add(house);
+    const bldgPalette = [0xc5cfd9, 0xb6c2ce, 0xd0d8e0, 0xbfcde0];
+    const cityBlocks = [
+      [-36, -34, 9, 8, 8], [-18, -35, 11, 10, 7], [16, -35, 10, 12, 8], [35, -34, 9, 9, 8],
+      [-37, -12, 8, 9, 9], [-37, 10, 8, 11, 9], [37, -10, 8, 10, 9], [37, 12, 8, 8, 9],
+      [-34, 34, 10, 8, 8], [-12, 35, 12, 9, 8], [14, 35, 11, 10, 8], [35, 34, 9, 8, 8]
+    ];
+    cityBlocks.forEach(([bx, bz, bw, bh, bd], idx) => {
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(bw, bh, bd),
+        new THREE.MeshStandardMaterial({ color: bldgPalette[idx % bldgPalette.length], roughness: 0.78 })
+      );
+      b.position.set(bx, bh / 2 - 0.05, bz);
+      b.castShadow = true;
+      b.receiveShadow = true;
+      this.worldGroup.add(b);
+    });
 
-    const hitMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h + 0.6, d),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitMesh.position.y = (h + 0.6) / 2;
-    hitMesh.userData.zoneId = zoneId;
-    g.add(hitMesh);
+    // Guiño detrás del hospital: UVI amarilla SAMU + dos sanitarios atendiendo a un paciente
+    const samu = this.createSamuAmbulance();
+    samu.position.set(-2.6, 0, -16.8);
+    samu.rotation.y = Math.PI / 2.2;
+    this.worldGroup.add(samu);
 
-    this.worldGroup.add(g);
-    this.pavilions.push({
-      zoneId,
-      group: g,
-      hitMesh,
-      pinPos: new THREE.Vector3(x, h + 0.85, z)
+    const floorPatient = this.createCharacter('patient');
+    floorPatient.rotation.set(-Math.PI / 2, 0, 0.3);
+    floorPatient.position.set(0.6, 0.16, -15.6);
+    this.worldGroup.add(floorPatient);
+
+    const medic1 = this.createSanitarioUniforme(true);
+    medic1.position.set(-0.2, -0.35, -15.2);
+    medic1.rotation.set(0.32, Math.PI, 0);
+    const medic2 = this.createSanitarioUniforme(false);
+    medic2.position.set(1.4, -0.1, -15.3);
+    medic2.rotation.set(0, Math.PI, 0);
+    this.worldGroup.add(medic1, medic2);
+    this.medicsOutside = [
+      { mesh: medic1, role: 'cpr', baseY: -0.35 },
+      { mesh: medic2, role: 'spotter', baseY: -0.1 }
+    ];
+
+    // Coches circulando suavemente por las carreteras exteriores
+    const carConfigs = [
+      { color: 0x6495c2, axis: 'x', pos: -32, lane: -20.3, dir: 1, speed: 4.5 },
+      { color: 0xd9a86c, axis: 'x', pos: 28, lane: 22.7, dir: -1, speed: 5.2 },
+      { color: 0xc97b7b, axis: 'z', pos: -18, lane: -25.7, dir: 1, speed: 4.2 },
+      { color: 0x6ca88e, axis: 'z', pos: 15, lane: 23.3, dir: -1, speed: 4.8 }
+    ];
+    carConfigs.forEach(cfg => {
+      const c = this.createCityCar(cfg.color);
+      if (cfg.axis === 'x') {
+        c.position.set(cfg.pos, 0, cfg.lane);
+        c.rotation.y = cfg.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      } else {
+        c.position.set(cfg.lane, 0, cfg.pos);
+        c.rotation.y = cfg.dir > 0 ? 0 : Math.PI;
+      }
+      this.worldGroup.add(c);
+      this.movingVehicles.push({ mesh: c, ...cfg });
     });
   },
 
-  createHubPins() {
-    const layer = $('pins-layer');
-    layer.innerHTML = '';
-    this.pins = [];
-
-    const roomSubtitles = {
-      0: 'Guardia · Turno Mixto',
-      1: 'Sala de Calidad y Dosimetría',
-      2: 'Sala de Admisión y LOPD',
-      3: 'Sala de Comunicación Clínica',
-      4: 'Box de Emergencias y SVB',
-      5: 'Sala de Movilización y Ergonomía',
-      6: 'Sala de Oxigenoterapia y Sondas',
-      7: 'Sala de Contrastes y Medicina Nuclear',
-      8: 'Esclusa de Aislamiento y Residuos'
-    };
-
-    this.pavilions.forEach(p => {
-      const zone = ZONES[p.zoneId];
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'hub-pin';
-      el.style.setProperty('--pin-color', zone.hex);
-      el.innerHTML = `
-        <div class="hub-pin-title">${zone.icon} ${zone.short}</div>
-        <div class="hub-pin-sub">${p.zoneId === 0 ? `${selectedMixThemes.length} temas activos` : roomSubtitles[p.zoneId]}</div>
-      `;
-      el.addEventListener('mouseenter', () => highlightZone(p.zoneId));
-      el.addEventListener('mouseleave', () => highlightZone(null));
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        startShift(p.zoneId);
-      });
-      layer.appendChild(el);
-      this.pins.push({ zoneId: p.zoneId, el, pos: p.pinPos });
-    });
-  },
-
-  buildRoomScene(zoneId) {
+  buildHub() {
+    this.mode = 'hub';
     this.clearWorld();
-    this.mode = 'room';
-    this.resetCamera('room');
+    this.resetCamera('hub');
+    this.buildExtendedEnvironment();
 
-    const zone = ZONES[zoneId] || ZONES[1];
-    const trimMat = new THREE.MeshStandardMaterial({ color: zone.color, roughness: 0.58 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.82 });
+    const campusGeo = new THREE.BoxGeometry(36, 0.3, 25);
+    const campusMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 });
+    const campus = new THREE.Mesh(campusGeo, campusMat);
+    campus.position.y = -0.15;
+    campus.receiveShadow = true;
+    this.worldGroup.add(campus);
+
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0xb0bcc9, roughness: 0.88 });
+    const hPath = new THREE.Mesh(new THREE.BoxGeometry(31, 0.06, 2.4), pathMat);
+    hPath.position.set(0, 0.02, 0);
+    const vPath = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 21), pathMat);
+    vPath.position.set(0, 0.02, 0);
+    this.worldGroup.add(hPath, vPath);
+
+    // Helipuerto circular central con la "H" blanca
+    const heliGroup = new THREE.Group();
+    const padBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.75, 2.95, 0.18, 36),
+      new THREE.MeshStandardMaterial({ color: 0x526071, roughness: 0.8 })
+    );
+    padBase.position.y = 0.09;
+    padBase.receiveShadow = true;
+    heliGroup.add(padBase);
+
+    const padRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.15, 2.45, 36),
+      new THREE.MeshBasicMaterial({ color: 0xe6c86e, side: THREE.DoubleSide })
+    );
+    padRing.rotation.x = -Math.PI / 2;
+    padRing.position.y = 0.19;
+    heliGroup.add(padRing);
+
+    const hMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 1.85), hMat);
+    hLeft.position.set(-0.56, 0.19, 0);
+    const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 1.85), hMat);
+    hRight.position.set(0.56, 0.19, 0);
+    const hMid = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.05, 0.34), hMat);
+    hMid.position.set(0, 0.19, 0);
+    heliGroup.add(hLeft, hRight, hMid);
+    this.worldGroup.add(heliGroup);
+
+    // Un único Dr. House en el centro esperando la selección de sala
+    const houseCenter = this.createCharacter('house');
+    houseCenter.position.set(0, 0.18, 0.65);
+    this.worldGroup.add(houseCenter);
+    this.hubHouse = houseCenter;
+    this.characters.push({ mesh: houseCenter, baseY: 0.18, phase: 0 });
+
+    const layout = [
+      { id: 1, x: -11.5, z: -6.5 },
+      { id: 2, x: -4.2,  z: -6.5 },
+      { id: 3, x: 4.2,   z: -6.5 },
+      { id: 4, x: 11.5,  z: -6.5 },
+      { id: 5, x: -11.5, z: 6.5 },
+      { id: 6, x: -4.2,  z: 6.5 },
+      { id: 7, x: 4.2,   z: 6.5 },
+      { id: 8, x: 11.5,  z: 6.5 }
+    ];
+
+    const layer = $('pins-layer');
+    layout.forEach((pos) => {
+      const zData = ZONES[pos.id];
+      const pav = this.createOpenRoomModule(zData);
+      pav.position.set(pos.x, 0, pos.z);
+      this.worldGroup.add(pav);
+
+      const hitBox = pav.userData.hitMesh;
+      hitBox.userData = { zoneId: pos.id, pavGroup: pav };
+      this.pavilions.push(hitBox);
+
+      const pin = document.createElement('button');
+      pin.className = 'hub-pin';
+      pin.style.setProperty('--pin-color', zData.hex);
+      pin.innerHTML = `
+        <div class="hub-pin-title"><span>${zData.icon}</span><span>${zData.code}</span></div>
+        <div class="hub-pin-sub">${zData.name}</div>
+      `;
+      pin.onclick = (e) => {
+        e.stopPropagation();
+        this.walkHouseToRoom(pos.id, () => startShift(pos.id));
+      };
+      pin.onmouseenter = () => pin.classList.add('hovered');
+      pin.onmouseleave = () => pin.classList.remove('hovered');
+      layer.appendChild(pin);
+
+      this.pins.push({ el: pin, pos: new THREE.Vector3(pos.x, 2.55, pos.z), zoneId: pos.id });
+    });
+
+    [[-16.5, -10.5], [16.5, -10.5], [-16.5, 10.5], [16.5, 10.5], [-16.8, 0], [16.8, 0]].forEach(([tx, tz]) => {
+      this.createTree(tx, tz);
+    });
+  },
+
+  walkHouseToRoom(zoneId, onArrive) {
+    if (this.mode !== 'hub' || !this.hubHouse) {
+      if (onArrive) onArrive();
+      return;
+    }
+    const targets = {
+      1: { x: -11.5, z: -6.2 },
+      2: { x: -4.2,  z: -6.2 },
+      3: { x: 4.2,   z: -6.2 },
+      4: { x: 11.5,  z: -6.2 },
+      5: { x: -11.5, z: 6.2 },
+      6: { x: -4.2,  z: 6.2 },
+      7: { x: 4.2,   z: 6.2 },
+      8: { x: 11.5,  z: 6.2 }
+    };
+    const dest = targets[zoneId];
+    if (!dest) {
+      if (onArrive) onArrive();
+      return;
+    }
+    this.hubWalk = {
+      waypoints: [
+        { x: dest.x, z: 0 },
+        { x: dest.x, z: dest.z }
+      ],
+      wpIndex: 0,
+      onArrive
+    };
+  },
+
+  createOpenRoomModule(zData) {
+    const group = new THREE.Group();
+    const isTopRow = zData.id <= 4;
+    const zSign = isTopRow ? -1 : 1;
 
     const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(18, 0.3, 16),
-      new THREE.MeshStandardMaterial({ color: 0xcfd8e3, roughness: 0.85 })
+      new THREE.BoxGeometry(5.8, 0.24, 5.2),
+      new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.88 })
+    );
+    floor.position.y = 0.12;
+    floor.receiveShadow = true;
+    group.add(floor);
+
+    const border = new THREE.Mesh(
+      new THREE.BoxGeometry(5.95, 0.12, 5.35),
+      new THREE.MeshStandardMaterial({ color: zData.color, roughness: 0.55 })
+    );
+    border.position.y = 0.06;
+    group.add(border);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xd1d9e2, roughness: 0.88 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.35, 0.22), wallMat);
+    backWall.position.set(0, 1.25, zSign * 2.48);
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+    group.add(backWall);
+
+    const accentStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(5.82, 0.34, 0.25),
+      new THREE.MeshStandardMaterial({ color: zData.color, roughness: 0.4 })
+    );
+    accentStripe.position.set(0, 2.1, zSign * 2.48);
+    group.add(accentStripe);
+
+    [-2.8, 2.8].forEach(wx => {
+      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.9, 5.1), wallMat);
+      sideWall.position.set(wx, 1.0, 0);
+      sideWall.castShadow = true;
+      sideWall.receiveShadow = true;
+      group.add(sideWall);
+    });
+
+    const miniProps = this.buildRoomProps(zData.roomType, zData.color);
+    miniProps.scale.set(0.76, 0.76, 0.76);
+    miniProps.position.set(0, 0.22, zSign * 0.35);
+    if (!isTopRow) miniProps.rotation.y = Math.PI;
+    group.add(miniProps);
+
+    const hitMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(6.0, 2.6, 5.4),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitMesh.position.y = 1.3;
+    group.add(hitMesh);
+    group.userData.hitMesh = hitMesh;
+
+    return group;
+  },
+
+  buildRoomProps(roomType, colorHex) {
+    const props = new THREE.Group();
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xcfd7e0, roughness: 0.78 });
+    const slateMat = new THREE.MeshStandardMaterial({ color: 0x4b5869, roughness: 0.8 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65 });
+    const screenMat = new THREE.MeshBasicMaterial({ color: 0x73afc9 });
+
+    if (roomType === 'calidad') {
+      // T1: Unidad de Radiofísica, Dosimetría y Garantía de Calidad
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.9, 1.0), whiteMat);
+      desk.position.set(-0.3, 0.45, -1.1);
+      desk.castShadow = true;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.08, 1.1), accentMat);
+      top.position.set(-0.3, 0.94, -1.1);
+      const mon1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.08), slateMat);
+      mon1.position.set(-0.8, 1.38, -1.05);
+      const scr1 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.52), screenMat);
+      scr1.position.set(-0.8, 1.38, -1.0);
+      const phantom = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.55, 20), new THREE.MeshStandardMaterial({ color: 0x7bb0cf, transparent: true, opacity: 0.72 }));
+      phantom.rotation.z = Math.PI / 2;
+      phantom.position.set(0.55, 1.15, -1.0);
+      const dosimeterBoard = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.1), whiteMat);
+      dosimeterBoard.position.set(1.75, 1.45, -1.6);
+      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.12), accentMat);
+      badge.position.set(1.75, 1.45, -1.56);
+      props.add(desk, top, mon1, scr1, phantom, dosimeterBoard, badge);
+    } else if (roomType === 'acogida') {
+      // T2: Mostrador de Acogida, Historia Clínica Digital y Estación RIS/PACS
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.02, 1.15), whiteMat);
+      desk.position.set(0, 0.51, -1.05);
+      desk.castShadow = true;
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.1, 1.25), accentMat);
+      counterTop.position.set(0, 1.06, -1.05);
+      const monL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.08), slateMat);
+      monL.position.set(-0.85, 1.45, -1.0);
+      const scrL = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.46), screenMat);
+      scrL.position.set(-0.85, 1.45, -0.95);
+      const monR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.08), slateMat);
+      monR.position.set(0.25, 1.45, -1.0);
+      const scrR = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.46), screenMat);
+      scrR.position.set(0.25, 1.45, -0.95);
+      const totem = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.65, 0.45), accentMat);
+      totem.position.set(1.9, 0.82, -0.3);
+      props.add(desk, counterTop, monL, scrL, monR, scrR, totem);
+    } else if (roomType === 'comunicacion') {
+      // T3: Sala de Resonancia Magnética (Túnel de imán con arco luminoso)
+      const magnet = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 2.3, 28), whiteMat);
+      magnet.rotation.x = Math.PI / 2;
+      magnet.position.set(0, 1.75, -1.65);
+      magnet.castShadow = true;
+
+      const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 2.36, 24), slateMat);
+      bore.rotation.x = Math.PI / 2;
+      bore.position.set(0, 1.75, -1.65);
+
+      const moodRing = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.08, 12, 32), accentMat);
+      moodRing.position.set(0, 1.75, -0.46);
+
+      const table = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.65, 3.4), accentMat);
+      table.position.set(0, 0.35, 0.35);
+      props.add(magnet, bore, moodRing, table);
+    } else if (roomType === 'svb') {
+      // T4: Box de Urgencias / Parada Cardiorrespiratoria con Camilla, Carro de Paradas y DESA
+      const stretcher = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.68, 2.9), slateMat);
+      stretcher.position.set(-0.35, 0.34, -0.35);
+      stretcher.castShadow = true;
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.14, 2.75), whiteMat);
+      mattress.position.set(-0.35, 0.72, -0.35);
+      const crashCart = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.75), new THREE.MeshStandardMaterial({ color: 0xc97b7b, roughness: 0.6 }));
+      crashCart.position.set(1.35, 0.58, -1.1);
+      const desaBox = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.35), new THREE.MeshStandardMaterial({ color: 0xd9c273, roughness: 0.55 }));
+      desaBox.position.set(1.35, 1.32, -1.1);
+      const monitorPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.8, 10), slateMat);
+      monitorPole.position.set(-1.35, 0.9, -1.2);
+      const ecgScreen = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.48, 0.14), screenMat);
+      ecgScreen.position.set(-1.35, 1.65, -1.15);
+      props.add(stretcher, mattress, crashCart, desaBox, monitorPole, ecgScreen);
+    } else if (roomType === 'movilizacion') {
+      // T5: Sala de Radiología Convencional con Mesa basculante, Tubo suspendido y Bucky mural
+      const table = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 2.8), slateMat);
+      table.position.set(0.2, 0.36, -0.2);
+      table.castShadow = true;
+
+      const column = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.1, 0.28), whiteMat);
+      column.position.set(-1.15, 1.55, -1.1);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.2, 0.2), whiteMat);
+      arm.position.set(-0.4, 2.65, -0.45);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.65, 14), accentMat);
+      tube.rotation.z = Math.PI / 2;
+      tube.position.set(0.2, 2.45, -0.45);
+
+      const buckyPole = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.5, 0.18), whiteMat);
+      buckyPole.position.set(1.75, 1.25, -1.3);
+      const buckyBoard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.75), accentMat);
+      buckyBoard.position.set(1.62, 1.45, -1.3);
+      props.add(table, column, arm, tube, buckyPole, buckyBoard);
+    } else if (roomType === 'equipos') {
+      // T6: Unidad de Oxigenoterapia, Tomas Murales de Gases, Bombas de Infusión y Soporte de Sueros
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.66, 2.7), whiteMat);
+      bed.position.set(0, 0.33, -0.2);
+      bed.castShadow = true;
+      const bedHead = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.15, 0.15), accentMat);
+      bedHead.position.set(0, 0.58, -1.55);
+
+      const o2Tank = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.45, 16), whiteMat);
+      o2Tank.position.set(-1.35, 0.72, -1.1);
+      const o2Neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 0.25, 12), accentMat);
+      o2Neck.position.set(-1.35, 1.55, -1.1);
+
+      const ivPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 10), slateMat);
+      ivPole.position.set(1.25, 1.1, -0.9);
+      const pump = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.45, 0.28), screenMat);
+      pump.position.set(1.25, 1.35, -0.9);
+      const bag = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.08), accentMat);
+      bag.position.set(1.1, 1.95, -0.9);
+      props.add(bed, bedHead, o2Tank, o2Neck, ivPole, pump, bag);
+    } else if (roomType === 'contrastes' || roomType === 'mixto') {
+      // T7: Sala de TC Helicoidal + Inyector Automático de Doble Cabezal y Blindaje Radiofarmacia
+      const gantry = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.38, 16, 36), whiteMat);
+      gantry.position.set(-0.2, 1.72, -1.55);
+      gantry.castShadow = true;
+
+      const gantryRing = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.4, 12, 36), accentMat);
+      gantryRing.position.set(-0.2, 1.72, -1.3);
+      gantryRing.scale.set(1, 1, 0.22);
+
+      const table = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.65, 3.4), slateMat);
+      table.position.set(-0.2, 0.35, 0.25);
+      table.castShadow = true;
+
+      const injectorStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 1.35, 12), slateMat);
+      injectorStand.position.set(1.35, 0.68, -0.55);
+      const injectorHead = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.32), accentMat);
+      injectorHead.position.set(1.35, 1.45, -0.55);
+      const syringe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.35, 10), screenMat);
+      syringe1.rotation.x = Math.PI / 2;
+      syringe1.position.set(1.25, 1.48, -0.25);
+      const syringe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.35, 10), whiteMat);
+      syringe2.rotation.x = Math.PI / 2;
+      syringe2.position.set(1.45, 1.48, -0.25);
+      props.add(gantry, gantryRing, table, injectorStand, injectorHead, syringe1, syringe2);
+    } else {
+      // T8: Sala de Aislamiento, Ecografía Intervencionista y Segregación de Residuos (Grupo III / Cortopunzantes)
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.62, 2.55), accentMat);
+      bed.position.set(-0.4, 0.31, 0.25);
+      bed.castShadow = true;
+
+      const usCart = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.05, 0.7), whiteMat);
+      usCart.position.set(-1.35, 0.52, -1.05);
+      const usScreen = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.52, 0.08), screenMat);
+      usScreen.position.set(-1.35, 1.35, -1.05);
+
+      const binYellow = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.78, 0.52), new THREE.MeshStandardMaterial({ color: 0xd9c273, roughness: 0.6 }));
+      binYellow.position.set(1.05, 0.39, -1.15);
+      const binRed = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.78, 0.52), new THREE.MeshStandardMaterial({ color: 0xc97b7b, roughness: 0.6 }));
+      binRed.position.set(1.72, 0.39, -1.15);
+      const binBlue = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.78, 0.52), new THREE.MeshStandardMaterial({ color: 0x73a4c9, roughness: 0.6 }));
+      binBlue.position.set(1.38, 0.39, -0.45);
+      props.add(bed, usCart, usScreen, binYellow, binRed, binBlue);
+    }
+
+    return props;
+  },
+
+  buildRoom(zoneId, speaker = '') {
+    this.mode = 'room';
+    this.clearWorld();
+    this.resetCamera('room');
+
+    const zData = ZONES[zoneId] || ZONES[1];
+
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 0.3, 12),
+      new THREE.MeshStandardMaterial({ color: 0xc8d2dc, roughness: 0.9 })
     );
     floor.position.y = -0.15;
     floor.receiveShadow = true;
     this.worldGroup.add(floor);
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(18, 5.2, 0.3), wallMat);
-    backWall.position.set(0, 2.6, -5.8);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xbfc9d4, roughness: 0.92 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 4.6, 0.25), wallMat);
+    backWall.position.set(0, 2.3, -5.8);
     backWall.receiveShadow = true;
-    this.worldGroup.add(backWall);
 
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 16), wallMat);
-    leftWall.position.set(-9, 2.6, 0);
-    this.worldGroup.add(leftWall);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.6, 12), wallMat);
+    leftWall.position.set(-6.8, 2.3, 0);
+    leftWall.receiveShadow = true;
 
-    const topBand = new THREE.Mesh(new THREE.BoxGeometry(18.1, 0.34, 0.36), trimMat);
-    topBand.position.set(0, 5.05, -5.78);
-    this.worldGroup.add(topBand);
-
-    // Ventana de sala de control plomada
-    const windowFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 1.9, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 })
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(13.8, 0.28, 0.3),
+      new THREE.MeshStandardMaterial({ color: zData.color, roughness: 0.6 })
     );
-    windowFrame.position.set(-3.4, 2.75, -5.62);
-    const windowGlass = new THREE.Mesh(
-      new THREE.BoxGeometry(4.0, 1.55, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.15 })
-    );
-    windowGlass.position.set(-3.4, 2.75, -5.6);
-    this.worldGroup.add(windowFrame, windowGlass);
+    stripe.position.set(0, 2.5, -5.65);
+    this.worldGroup.add(backWall, leftWall, stripe);
 
-    // Consola de operador
-    const desk = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 1.0, 1.1),
-      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 })
-    );
-    desk.position.set(-4.2, 0.5, -3.5);
-    desk.castShadow = true;
-    this.worldGroup.add(desk);
+    const props = this.buildRoomProps(zData.roomType, zData.color);
+    this.worldGroup.add(props);
 
-    const mon1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    mon1.position.set(-4.7, 1.32, -3.5);
-    const mon2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.08), trimMat);
-    mon2.position.set(-3.6, 1.32, -3.5);
-    this.worldGroup.add(mon1, mon2);
+    const house = this.createCharacter('house');
+    house.position.set(-2.3, 0, 1.3);
+    house.rotation.y = 0.55;
+    this.worldGroup.add(house);
+    this.houseChar = house;
 
-    this.buildThemedRoomProps(zoneId, trimMat);
+    const spLower = speaker.toLowerCase();
+    this.isCprScene = zoneId === 4 && (spLower.includes('house') || spLower.includes('instructor') || spLower.includes('urgencias') || spLower.includes('emergencias'));
 
-    // Técnico House siempre presente en sala
-    this.houseChar = this.createCharacter('house');
-    this.houseChar.position.set(-2.3, 0, -2.2);
-    this.houseChar.rotation.y = 0.35;
-    this.worldGroup.add(this.houseChar);
-    this.characters.push(this.houseChar);
-  },
+    if (this.isCprScene) {
+      const patient = this.createCharacter('patient');
+      patient.rotation.x = -Math.PI / 2;
+      patient.position.set(1.8, 0.26, 1.4);
+      this.worldGroup.add(patient);
+      this.activePatient = patient;
 
-  buildThemedRoomProps(zoneId, trimMat) {
-    if (zoneId === 1) {
-      const table = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 1.4), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-      table.position.set(2.2, 0.42, -1.8);
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.4, 14), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-      col.position.set(3.8, 2.2, -3.2);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-      arm.position.set(2.9, 3.3, -2.5);
-      const phantom = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.45, 18), trimMat);
-      phantom.position.set(2.2, 1.08, -1.8);
-      this.worldGroup.add(table, col, arm, phantom);
-    } else if (zoneId === 2) {
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.15, 1.1), new THREE.MeshStandardMaterial({ color: 0x0d9488 }));
-      counter.position.set(2.4, 0.58, -2.6);
-      const screen = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.9, 0.08), new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.6 }));
-      screen.position.set(2.4, 1.6, -2.6);
-      this.worldGroup.add(counter, screen);
-    } else if (zoneId === 3) {
-      const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.06, 32), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
-      rug.position.set(2.0, 0.03, -1.2);
-      const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 0.95), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-      sofa.position.set(2.6, 0.42, -3.0);
-      this.worldGroup.add(rug, sofa);
-    } else if (zoneId === 4) {
-      // Carro de paradas + DESA + Colchoneta de RCP
-      const crashCart = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.85), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      crashCart.position.set(2.8, 0.6, -3.8);
-      const cartTop = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.12, 0.92), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      cartTop.position.set(2.8, 1.24, -3.8);
-      const desa = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.45), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      desa.position.set(2.8, 1.54, -3.8);
-      const cprMat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.35), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
-      cprMat.position.set(0.4, 0.07, -0.7);
-      this.worldGroup.add(crashCart, cartTop, desa, cprMat);
-    } else if (zoneId === 5) {
-      const stretcher = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.78, 1.15), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
-      stretcher.position.set(2.3, 0.39, -1.8);
-      const transferBoard = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.68), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-      transferBoard.position.set(2.3, 0.84, -1.8);
-      this.worldGroup.add(stretcher, transferBoard);
-    } else if (zoneId === 6) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 0.16), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-      panel.position.set(2.5, 2.2, -5.58);
-      const o2Tank = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.65, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      o2Tank.position.set(3.8, 0.82, -3.4);
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.75, 1.1), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-      bed.position.set(2.0, 0.38, -1.6);
-      this.worldGroup.add(panel, o2Tank, bed);
-    } else if (zoneId === 7) {
-      const gantry = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.38, 16, 36), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      gantry.position.set(2.4, 1.85, -2.8);
-      const gantryRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.4, 16, 36), trimMat);
-      gantryRing.scale.set(1, 1, 0.35);
-      gantryRing.position.set(2.4, 1.85, -2.72);
-      const table = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 3.2), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-      table.position.set(2.4, 0.38, -1.3);
-      const injector = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.65, 12), trimMat);
-      injector.position.set(4.1, 1.5, -2.1);
-      this.worldGroup.add(gantry, gantryRing, table, injector);
-    } else if (zoneId === 8) {
-      [0xfacc15, 0xef4444, 0x3b82f6].forEach((colHex, idx) => {
-        const bin = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.75), new THREE.MeshStandardMaterial({ color: colHex }));
-        bin.position.set(1.5 + idx * 1.05, 0.58, -3.2);
-        this.worldGroup.add(bin);
-      });
-    }
-  },
-
-  spawnRoomPatient(speakerName = '', zoneId = 1, promptText = '') {
-    if (this.activePatient) {
-      this.worldGroup.remove(this.activePatient);
-      this.activePatient = null;
-    }
-
-    const pText = (promptText + ' ' + speakerName).toLowerCase();
-    const isEmergencyFloor = zoneId === 4 && (
-      pText.includes('desploma') ||
-      pText.includes('parada') ||
-      pText.includes('rcp') ||
-      pText.includes('compresiones') ||
-      pText.includes('desa') ||
-      pText.includes('inconsciente')
-    );
-
-    const role = this.detectSpeakerRole(speakerName);
-    const palette = [0x38bdf8, 0xf472b6, 0x34d399, 0xfbbf24, 0xa78bfa];
-    const coatHex = palette[Math.floor(Math.random() * palette.length)];
-    const char = this.createCharacter(role, coatHex);
-
-    if (isEmergencyFloor) {
-      this.isCprScene = true;
-      // Paciente tumbado en decúbito supino sobre la colchoneta de RCP
-      char.rotation.z = Math.PI / 2;
-      char.position.set(1.1, 0.34, -0.7);
-      char.userData.targetX = 1.1;
-      char.userData.baseY = 0.34;
-      this.reactionState = 'idle';
-
-      // House arrodillado exactamente a la altura del esternón del paciente (x: 0.15)
-      if (this.houseChar) {
-        this.houseChar.position.set(0.15, -0.26, -1.32);
-        this.houseChar.rotation.y = 0;
-        this.houseChar.rotation.x = 0.28;
-      }
+      const medic = this.createSanitarioUniforme(true);
+      medic.position.set(1.05, -0.35, 1.4);
+      medic.rotation.y = Math.PI / 2;
+      medic.rotation.x = 0.35;
+      this.worldGroup.add(medic);
+      this.characters.push({ mesh: house, baseY: 0, phase: 0 });
+      this.characters.push({ mesh: medic, baseY: -0.35, phase: 1.5, cpr: true });
     } else {
-      this.isCprScene = false;
-      if (this.houseChar) {
-        this.houseChar.position.set(-2.3, 0, -2.2);
-        this.houseChar.rotation.set(0, 0.35, 0);
-      }
-      char.position.set(6.5, 0, -0.8);
-      char.userData.targetX = 0.45;
-      char.userData.baseY = 0;
-      char.rotation.y = -0.35;
-      this.reactionState = 'entering';
-    }
+      let role = 'patient';
+      if (spLower.includes('niño') || spLower.includes('niña') || spLower.includes('lactante')) role = 'child';
+      else if (spLower.includes('enfermera') || spLower.includes('médico') || spLower.includes('radiólogo') || spLower.includes('supervisor') || spLower.includes('técnico')) role = 'medic';
 
-    this.worldGroup.add(char);
-    this.activePatient = char;
-  },
-
-  triggerCharacterReaction(isSuccess) {
-    this.reactionState = isSuccess ? 'happy' : 'angry';
-    this.reactionTimer = 0;
-    if (isSuccess && this.isCprScene && this.activePatient) {
-      // El paciente reanimado se levanta del suelo y celebra bailando
-      this.isCprScene = false;
-      this.activePatient.rotation.set(0, -0.35, 0);
-      this.activePatient.position.set(0.65, 0, -0.7);
-      this.activePatient.userData.baseY = 0;
-      if (this.houseChar) {
-        this.houseChar.position.set(-1.35, 0, -1.35);
-        this.houseChar.rotation.set(0, 0.45, 0);
-      }
+      const npc = this.createCharacter(role);
+      npc.position.set(1.75, 0, 1.4);
+      npc.rotation.y = -0.55;
+      this.worldGroup.add(npc);
+      this.activePatient = npc;
+      this.characters.push({ mesh: house, baseY: 0, phase: 0 });
+      this.characters.push({ mesh: npc, baseY: 0, phase: 1.4 });
     }
   },
 
-  triggerPatientLeave(cb) {
-    if (!this.activePatient || this.isCprScene) {
-      if (cb) cb();
-      return;
-    }
-    this.activePatient.rotation.z = 0;
-    this.reactionState = 'leaving';
-    this.leaveCallback = cb;
+  triggerAnswerReaction(isCorrect, onLeaveDone) {
+    this.reactionState = isCorrect ? 'celebrate' : 'sad';
+    this.leaveCallback = onLeaveDone || null;
   },
 
-  updatePins() {
-    if (this.mode !== 'hub' || !this.pins.length) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.pins.forEach(p => {
-      const proj = p.pos.clone().project(this.camera);
-      const visible = proj.z < 1;
-      if (!visible) {
-        p.el.style.display = 'none';
-        return;
-      }
-      const sx = (proj.x * 0.5 + 0.5) * w;
-      const sy = (-proj.y * 0.5 + 0.5) * h;
-      p.el.style.display = 'block';
-      p.el.style.left = `${sx}px`;
-      p.el.style.top = `${sy}px`;
-      p.el.classList.toggle('hovered', this.hoveredZone === p.zoneId);
+  triggerSoloFinale(zoneId, passed) {
+    if (this.mode !== 'room') {
+      this.buildRoom(zoneId, 'House');
+    }
+    this.reactionState = passed ? 'epic_dance' : 'crying_fail';
+    if (this.houseChar && this.houseChar.userData) {
+      if (this.houseChar.userData.tearL) this.houseChar.userData.tearL.visible = !passed;
+      if (this.houseChar.userData.tearR) this.houseChar.userData.tearR.visible = !passed;
+    }
+  },
+
+  buildPodium(ranking) {
+    this.mode = 'podium';
+    this.clearWorld();
+    this.resetCamera('podium');
+
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.6, 0.35, 36),
+      new THREE.MeshStandardMaterial({ color: 0xc8d2dc, roughness: 0.88 })
+    );
+    floor.position.y = -0.18;
+    floor.receiveShadow = true;
+    this.worldGroup.add(floor);
+
+    const podiumSpecs = [
+      { idx: 0, x: 0,    h: 1.45, color: 0xe6c86e },
+      { idx: 1, x: -2.4, h: 1.0,  color: 0xcbd5e1 },
+      { idx: 2, x: 2.4,  h: 0.72, color: 0xc98a5b }
+    ];
+
+    podiumSpecs.forEach(spec => {
+      const player = ranking[spec.idx];
+      if (!player) return;
+
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, spec.h, 1.65),
+        new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.45, metalness: 0.2 })
+      );
+      box.position.set(spec.x, spec.h / 2, -0.5);
+      box.castShadow = true;
+      box.receiveShadow = true;
+      this.worldGroup.add(box);
+
+      const coatHex = parseInt(player.color.replace('#', ''), 16);
+      const tech = this.createCharacter('house', coatHex);
+      tech.position.set(spec.x, spec.h, -0.5);
+      this.worldGroup.add(tech);
+      this.podiumChars.push({ mesh: tech, baseY: spec.h, rank: spec.idx });
     });
+
+    if (ranking[3]) {
+      const coatHex4 = parseInt(ranking[3].color.replace('#', ''), 16);
+      const tech4 = this.createCharacter('house', coatHex4);
+      tech4.position.set(4.3, 0, 0.2);
+      tech4.rotation.y = -0.35;
+      if (tech4.userData.tearL) tech4.userData.tearL.visible = true;
+      if (tech4.userData.tearR) tech4.userData.tearR.visible = true;
+      this.worldGroup.add(tech4);
+      this.podiumChars.push({ mesh: tech4, baseY: 0, rank: 3 });
+    }
   },
 
   bindEvents() {
@@ -3708,6 +3962,7 @@ const World3D = {
       this.isDragging = true;
       this.dragMoved = false;
       this.prevMouse = { x, y };
+      SoundFX.init();
     };
 
     const onMove = (x, y) => {
@@ -3715,36 +3970,53 @@ const World3D = {
         const dx = x - this.prevMouse.x;
         const dy = y - this.prevMouse.y;
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.dragMoved = true;
-        this.camTheta -= dx * 0.0065;
-        this.camPhi = Math.max(0.35, Math.min(1.38, this.camPhi - dy * 0.0065));
+        this.camTheta -= dx * 0.007;
+        this.camPhi = Math.max(0.32, Math.min(1.42, this.camPhi - dy * 0.006));
         this.prevMouse = { x, y };
-      } else if (this.mode === 'hub') {
+        return;
+      }
+
+      if (this.mode === 'hub') {
         this.mouse.x = (x / window.innerWidth) * 2 - 1;
         this.mouse.y = -(y / window.innerHeight) * 2 + 1;
         this.raycaster.setFromCamera(this.mouse, this.camera);
-        const hits = this.raycaster.intersectObjects(this.pavilions.map(p => p.hitMesh));
-        const zid = hits.length ? hits[0].object.userData.zoneId : null;
-        highlightZone(zid);
-        dom.style.cursor = zid !== null ? 'pointer' : 'grab';
+        const hits = this.raycaster.intersectObjects(this.pavilions);
+        const hitZone = hits.length > 0 ? hits[0].object.userData.zoneId : null;
+        if (hitZone !== this.hoveredZone) {
+          this.hoveredZone = hitZone;
+          dom.style.cursor = hitZone ? 'pointer' : 'grab';
+          this.pins.forEach(p => {
+            p.el.classList.toggle('hovered', p.zoneId === hitZone);
+          });
+        }
       }
     };
 
     const onUp = (x, y) => {
-      if (this.isDragging && !this.dragMoved && this.mode === 'hub') {
+      const wasClick = !this.dragMoved;
+      this.isDragging = false;
+      if (wasClick && this.mode === 'hub') {
         this.mouse.x = (x / window.innerWidth) * 2 - 1;
         this.mouse.y = -(y / window.innerHeight) * 2 + 1;
         this.raycaster.setFromCamera(this.mouse, this.camera);
-        const hits = this.raycaster.intersectObjects(this.pavilions.map(p => p.hitMesh));
-        if (hits.length) {
-          startShift(hits[0].object.userData.zoneId);
+        const hits = this.raycaster.intersectObjects(this.pavilions);
+        if (hits.length > 0) {
+          const zId = hits[0].object.userData.zoneId;
+          if (zId) this.walkHouseToRoom(zId, () => startShift(zId));
         }
       }
-      this.isDragging = false;
     };
 
     dom.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
     window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', e => onUp(e.clientX, e.clientY));
+
+    dom.addEventListener('wheel', e => {
+      e.preventDefault();
+      const minR = this.mode === 'hub' ? 14 : 8;
+      const maxR = this.mode === 'hub' ? 44 : 22;
+      this.camRadius = Math.max(minR, Math.min(maxR, this.camRadius + e.deltaY * 0.015));
+    }, { passive: false });
 
     dom.addEventListener('touchstart', e => {
       if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
@@ -3754,74 +4026,275 @@ const World3D = {
     }, { passive: true });
     dom.addEventListener('touchend', e => {
       if (e.changedTouches.length === 1) onUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-    });
-
-    dom.addEventListener('wheel', e => {
-      this.camRadius = Math.max(8, Math.min(44, this.camRadius + e.deltaY * 0.015));
     }, { passive: true });
 
     window.addEventListener('resize', () => {
+      if (!this.camera || !this.renderer) return;
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
   },
 
+  updatePins() {
+    if (this.mode !== 'hub') return;
+    const tempV = new THREE.Vector3();
+    this.pins.forEach(p => {
+      tempV.copy(p.pos);
+      tempV.project(this.camera);
+      if (tempV.z > 1) {
+        p.el.style.display = 'none';
+      } else {
+        p.el.style.display = 'block';
+        const sx = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
+        p.el.style.left = `${sx}px`;
+        p.el.style.top = `${sy}px`;
+      }
+    });
+  },
+
   animate() {
     requestAnimationFrame(() => this.animate());
-    const dt = this.clock.getDelta();
+    const dt = Math.min(0.05, this.clock.getDelta());
     const elapsed = this.clock.getElapsedTime();
 
-    this.camera.position.x = this.camTarget.x + this.camRadius * Math.sin(this.camPhi) * Math.sin(this.camTheta);
-    this.camera.position.y = this.camTarget.y + this.camRadius * Math.cos(this.camPhi);
-    this.camera.position.z = this.camTarget.z + this.camRadius * Math.sin(this.camPhi) * Math.cos(this.camTheta);
-    this.camera.lookAt(this.camTarget);
+    if (this.mode === 'hub') {
+      if (this.hubHouse && this.hubWalk) {
+        const wp = this.hubWalk.waypoints[this.hubWalk.wpIndex];
+        const dx = wp.x - this.hubHouse.position.x;
+        const dz = wp.z - this.hubHouse.position.z;
+        const dist = Math.hypot(dx, dz);
+        const legL = this.hubHouse.userData?.legL;
+        const legR = this.hubHouse.userData?.legR;
+        const armL = this.hubHouse.userData?.armL;
+        const armR = this.hubHouse.userData?.armR;
 
-    // Animaciones de personajes en sala
-    if (this.mode === 'room') {
-      if (this.isCprScene && this.houseChar) {
-        // Compresiones torácicas rítmicas (~110 compresiones/min)
-        const pulse = Math.abs(Math.sin(elapsed * 5.75));
-        this.houseChar.position.y = -0.26 - pulse * 0.09;
-        this.houseChar.rotation.x = 0.26 + pulse * 0.12;
-      } else if (this.houseChar) {
-        this.houseChar.position.y = Math.sin(elapsed * 2.4) * 0.03;
-      }
-
-      if (this.activePatient) {
-        const p = this.activePatient;
-        if (this.reactionState === 'entering') {
-          const tx = p.userData.targetX ?? 0.45;
-          if (p.position.x > tx) {
-            p.position.x = Math.max(tx, p.position.x - dt * 5.2);
-            p.position.y = Math.abs(Math.sin(elapsed * 12)) * 0.08;
-          } else {
-            p.position.y = 0;
-            this.reactionState = 'idle';
+        if (dist > 0.16) {
+          const step = Math.min(dist, dt * 11.5);
+          this.hubHouse.position.x += (dx / dist) * step;
+          this.hubHouse.position.z += (dz / dist) * step;
+          this.hubHouse.rotation.y = Math.atan2(dx, dz);
+          const stride = Math.sin(elapsed * 18);
+          this.hubHouse.position.y = 0.16 + Math.abs(stride) * 0.11;
+          this.hubHouse.rotation.z = stride * 0.08;
+          if (legL && legR) {
+            legL.rotation.x = stride * 0.65;
+            legR.rotation.x = -stride * 0.45;
           }
-        } else if (this.reactionState === 'happy') {
-          this.reactionTimer += dt;
-          p.position.y = (p.userData.baseY || 0) + Math.abs(Math.sin(this.reactionTimer * 8.5)) * 0.28;
-          p.rotation.y = -0.35 + Math.sin(this.reactionTimer * 6.5) * 0.42;
-          p.rotation.z = Math.sin(this.reactionTimer * 9) * 0.09;
-        } else if (this.reactionState === 'angry') {
-          this.reactionTimer += dt;
-          if (!this.isCprScene) {
-            p.rotation.y = -0.35 + Math.sin(this.reactionTimer * 18) * 0.26;
+          if (armL && armR) {
+            armL.rotation.x = -stride * 0.55;
+            armR.rotation.x = stride * 0.35;
           }
-        } else if (this.reactionState === 'leaving') {
-          p.rotation.y = Math.PI / 2;
-          p.position.x += dt * 6.5;
-          p.position.y = Math.abs(Math.sin(elapsed * 14)) * 0.09;
-          if (p.position.x > 7.5) {
-            this.reactionState = 'idle';
-            const cb = this.leaveCallback;
-            this.leaveCallback = null;
+        } else {
+          this.hubWalk.wpIndex += 1;
+          if (this.hubWalk.wpIndex >= this.hubWalk.waypoints.length) {
+            const cb = this.hubWalk.onArrive;
+            this.hubWalk = null;
             if (cb) cb();
           }
         }
+      } else {
+        this.characters.forEach(c => {
+          c.mesh.position.y = c.baseY + Math.sin(elapsed * 2.2 + c.phase) * 0.04;
+          c.mesh.rotation.z = 0;
+        });
       }
+
+      this.medicsOutside.forEach((m) => {
+        const armL = m.mesh.userData?.armL;
+        const armR = m.mesh.userData?.armR;
+        if (m.role === 'cpr') {
+          const compress = Math.abs(Math.sin(elapsed * 6.2));
+          m.mesh.position.y = m.baseY - compress * 0.12;
+          m.mesh.rotation.x = 0.32 + compress * 0.16;
+          if (armL && armR) {
+            armL.rotation.x = -0.95;
+            armR.rotation.x = -0.95;
+          }
+        } else {
+          const hop = Math.abs(Math.sin(elapsed * 5.0));
+          m.mesh.position.y = m.baseY + hop * 0.22;
+          m.mesh.rotation.x = 0;
+          if (armL && armR) {
+            armL.rotation.z = 1.9 + Math.sin(elapsed * 8) * 0.35;
+            armR.rotation.z = -1.9 - Math.sin(elapsed * 8) * 0.35;
+          }
+        }
+      });
+
+      this.movingVehicles.forEach(v => {
+        if (v.axis === 'x') {
+          v.mesh.position.x += v.dir * v.speed * dt;
+          if (v.mesh.position.x > 46) v.mesh.position.x = -46;
+          if (v.mesh.position.x < -46) v.mesh.position.x = 46;
+        } else {
+          v.mesh.position.z += v.dir * v.speed * dt;
+          if (v.mesh.position.z > 23) v.mesh.position.z = -23;
+          if (v.mesh.position.z < -23) v.mesh.position.z = 23;
+        }
+      });
+    } else if (this.mode === 'room') {
+      if (this.reactionState === 'epic_dance') {
+        // Baile híper épico de House y del paciente al superar el turno en modo individual
+        if (this.isCprScene && this.activePatient) {
+          this.activePatient.rotation.x += (0 - this.activePatient.rotation.x) * Math.min(1, dt * 8);
+        }
+        if (this.activePatient) {
+          this.activePatient.position.y = Math.abs(Math.sin(elapsed * 9.5)) * 0.42;
+          this.activePatient.rotation.y = Math.sin(elapsed * 4.5) * 0.9;
+          this.activePatient.rotation.z = Math.sin(elapsed * 11) * 0.18;
+          const pArmL = this.activePatient.userData?.armL;
+          const pArmR = this.activePatient.userData?.armR;
+          if (pArmL && pArmR) {
+            pArmL.rotation.z = 2.5 + Math.sin(elapsed * 14) * 0.45;
+            pArmR.rotation.z = -2.5 - Math.cos(elapsed * 14) * 0.45;
+          }
+        }
+        if (this.houseChar) {
+          this.houseChar.position.y = Math.abs(Math.sin(elapsed * 9.5 + 0.5)) * 0.38;
+          this.houseChar.rotation.y = 0.45 + Math.sin(elapsed * 4.5) * 0.85;
+          this.houseChar.rotation.z = Math.cos(elapsed * 11) * 0.16;
+          const hArmL = this.houseChar.userData?.armL;
+          const hArmR = this.houseChar.userData?.armR;
+          if (hArmL && hArmR) {
+            hArmL.rotation.z = 2.4 + Math.cos(elapsed * 14) * 0.45;
+            hArmR.rotation.z = -2.4 - Math.sin(elapsed * 14) * 0.45;
+          }
+          if (this.houseChar.userData?.cane) {
+            this.houseChar.userData.cane.position.y = 1.25 + Math.sin(elapsed * 12) * 0.18;
+            this.houseChar.userData.cane.rotation.z = elapsed * 8;
+          }
+        }
+      } else if (this.reactionState === 'crying_fail') {
+        // Si fallas muchas: el paciente se marcha y House llora desconsolado
+        if (this.activePatient && !this.isCprScene) {
+          this.activePatient.position.x += dt * 3.8;
+          this.activePatient.rotation.y = Math.PI / 2;
+          this.activePatient.position.y = Math.abs(Math.sin(elapsed * 14)) * 0.08;
+        }
+        if (this.houseChar) {
+          this.houseChar.position.y = Math.abs(Math.sin(elapsed * 12)) * 0.05;
+          this.houseChar.rotation.x = 0.22;
+          this.houseChar.rotation.z = Math.sin(elapsed * 16) * 0.09;
+          const hArmL = this.houseChar.userData?.armL;
+          const hArmR = this.houseChar.userData?.armR;
+          if (hArmL && hArmR) {
+            hArmL.rotation.x = -2.35 + Math.sin(elapsed * 14) * 0.15;
+            hArmR.rotation.x = -2.35 - Math.sin(elapsed * 14) * 0.15;
+            hArmL.rotation.z = -0.35;
+            hArmR.rotation.z = 0.35;
+          }
+          const tL = this.houseChar.userData?.tearL;
+          const tR = this.houseChar.userData?.tearR;
+          if (tL && tR) {
+            const drop = (elapsed * 1.4) % 0.38;
+            tL.position.y = 1.5 - drop;
+            tR.position.y = 1.5 - ((elapsed * 1.4 + 0.18) % 0.38);
+          }
+        }
+      } else if (this.reactionState === 'celebrate') {
+        if (this.isCprScene && this.activePatient) {
+          this.activePatient.rotation.x += (0 - this.activePatient.rotation.x) * Math.min(1, dt * 6);
+          this.activePatient.rotation.y = -0.4;
+          this.activePatient.position.y = Math.abs(Math.sin(elapsed * 7)) * 0.28;
+          const pArmL = this.activePatient.userData?.armL;
+          const pArmR = this.activePatient.userData?.armR;
+          if (pArmL && pArmR) {
+            pArmL.rotation.z = 2.4 + Math.sin(elapsed * 10) * 0.3;
+            pArmR.rotation.z = -2.4 - Math.sin(elapsed * 10) * 0.3;
+          }
+        } else if (this.activePatient) {
+          this.activePatient.position.y = Math.abs(Math.sin(elapsed * 7.5)) * 0.3;
+          this.activePatient.rotation.z = Math.sin(elapsed * 9) * 0.14;
+          const pArmL = this.activePatient.userData?.armL;
+          const pArmR = this.activePatient.userData?.armR;
+          if (pArmL && pArmR) {
+            pArmL.rotation.z = 2.3 + Math.sin(elapsed * 11) * 0.35;
+            pArmR.rotation.z = -2.3 - Math.sin(elapsed * 11) * 0.35;
+          }
+        }
+        if (this.houseChar) {
+          this.houseChar.position.y = Math.abs(Math.sin(elapsed * 7.5 + 0.6)) * 0.24;
+          const hArmL = this.houseChar.userData?.armL;
+          const hArmR = this.houseChar.userData?.armR;
+          if (hArmL && hArmR) {
+            hArmL.rotation.z = 2.1 + Math.sin(elapsed * 9) * 0.3;
+            hArmR.rotation.z = -2.2;
+          }
+          if (this.houseChar.userData?.cane) {
+            this.houseChar.userData.cane.position.y = 0.95 + Math.sin(elapsed * 9) * 0.12;
+            this.houseChar.userData.cane.rotation.z = -0.35;
+          }
+        }
+      } else if (this.reactionState === 'sad') {
+        if (this.activePatient && !this.isCprScene) {
+          this.activePatient.position.x += dt * 4.2;
+          this.activePatient.rotation.y = Math.PI / 2;
+          this.activePatient.position.y = Math.abs(Math.sin(elapsed * 14)) * 0.08;
+          if (this.activePatient.position.x > 6.5 && this.leaveCallback) {
+            const cb = this.leaveCallback;
+            this.leaveCallback = null;
+            cb();
+          }
+        } else if (this.houseChar) {
+          this.houseChar.rotation.y = 0.55 + Math.sin(elapsed * 10) * 0.18;
+        }
+      } else {
+        this.characters.forEach(c => {
+          if (c.cpr) {
+            const compress = Math.abs(Math.sin(elapsed * 5.8));
+            c.mesh.position.y = c.baseY - compress * 0.1;
+            const armL = c.mesh.userData?.armL;
+            const armR = c.mesh.userData?.armR;
+            if (armL && armR) {
+              armL.rotation.x = -0.95;
+              armR.rotation.x = -0.95;
+            }
+          } else {
+            c.mesh.position.y = c.baseY + Math.sin(elapsed * 2.2 + c.phase) * 0.05;
+          }
+        });
+      }
+    } else if (this.mode === 'podium') {
+      this.podiumChars.forEach((pc, idx) => {
+        const armL = pc.mesh.userData?.armL;
+        const armR = pc.mesh.userData?.armR;
+        if (pc.rank === 3) {
+          // El 4º clasificado llora a un lado del podio
+          pc.mesh.position.y = pc.baseY + Math.abs(Math.sin(elapsed * 11)) * 0.04;
+          pc.mesh.rotation.x = 0.22;
+          pc.mesh.rotation.z = Math.sin(elapsed * 15) * 0.09;
+          if (armL && armR) {
+            armL.rotation.x = -2.3 + Math.sin(elapsed * 13) * 0.14;
+            armR.rotation.x = -2.3 - Math.sin(elapsed * 13) * 0.14;
+            armL.rotation.z = -0.35;
+            armR.rotation.z = 0.35;
+          }
+          const tL = pc.mesh.userData?.tearL;
+          const tR = pc.mesh.userData?.tearR;
+          if (tL && tR) {
+            tL.position.y = 1.5 - ((elapsed * 1.4) % 0.38);
+            tR.position.y = 1.5 - ((elapsed * 1.4 + 0.18) % 0.38);
+          }
+        } else {
+          const jumpSpeed = pc.rank === 0 ? 7.5 : 5.5;
+          const jumpHeight = pc.rank === 0 ? 0.34 : 0.18;
+          pc.mesh.position.y = pc.baseY + Math.abs(Math.sin(elapsed * jumpSpeed + idx)) * jumpHeight;
+          pc.mesh.rotation.z = Math.sin(elapsed * 8 + idx) * 0.1;
+          if (armL && armR) {
+            armL.rotation.z = 2.2 + Math.sin(elapsed * 9 + idx) * 0.35;
+            armR.rotation.z = -2.2 - Math.sin(elapsed * 9 + idx) * 0.35;
+          }
+        }
+      });
     }
+
+    const x = this.camTarget.x + this.camRadius * Math.sin(this.camPhi) * Math.sin(this.camTheta);
+    const y = this.camTarget.y + this.camRadius * Math.cos(this.camPhi);
+    const z = this.camTarget.z + this.camRadius * Math.sin(this.camPhi) * Math.cos(this.camTheta);
+    this.camera.position.set(x, y, z);
+    this.camera.lookAt(this.camTarget);
 
     this.updatePins();
     this.renderer.render(this.scene, this.camera);
@@ -3829,57 +4302,156 @@ const World3D = {
 };
 
 // ============================================================================
-// ESTADO DE LA APLICACIÓN Y CONTROLADORES DE INTERFAZ
+// ESTADO DE LA PARTIDA Y LÓGICA DEL JUEGO
 // ============================================================================
-const DIFFICULTY_CFG = {
-  facil:   { label: 'Fácil',   icon: '🟢', time: 40, desc: 'Protocolos esenciales y mayor margen de tiempo' },
-  medio:   { label: 'Medio',   icon: '🟡', time: 28, desc: 'Situaciones clínicas habituales de guardia' },
-  dificil: { label: 'Difícil', icon: '🔴', time: 18, desc: 'Emergencias críticas, física, radiofarmacia y normativa' }
-};
-
-let lobbyMode = 'solo';
-let soloName = '';
-let vsPlayers = ['Técnico 1', 'Técnico 2', 'Técnico 3', 'Técnico 4'];
-let selectedZoneDropdown = 0;
-let selectedMixThemes = [1, 2, 3, 4, 5, 6, 7, 8];
-let casesPerShift = 10;
-let difficultyLevel = 'medio';
-let noTimerMode = false;
-let drawerCollapsed = false;
-let isDarkMode = false;
+let gameMode = 'solo';
+let soloName = 'Técnico/a de Guardia';
+let vsPlayers = ['Equipo A', 'Equipo B', 'Equipo C', 'Equipo D'];
+let selectedTopic = 0;
+let mixSelection = [1, 2, 3, 4, 5, 6, 7, 8];
+let lobbyCollapsed = false;
 let gameState = null;
-let questionTimer = null;
-const seenCaseKeys = new Set();
 
-function getCaseDifficulty(rawCase) {
-  const text = `${rawCase[2]} ${rawCase[5]}`.toLowerCase();
-  const hardKeywords = [
-    'csn', 'rd 1976', '1976/1999', 'msv', 'ctdivol', 'dlp', 'pda', 'efqm', 'donabedian',
-    'arco-pol', 'rgpd', 'lopdgdd', 'hl7', 'vna', 'cmbd', 'cie-10', 'sengstaken', 'pleur-evac',
-    'esur', 'tfge', '18f-fdg', '99mtc', '99mo', 'activímetro', 'itlc', 'hounsfield', 'split-bolus',
-    'gadolinio', 'fibrosis sistémica', 'feocromocitoma', 'sarm', 'clostridioides', 'citotóxicos',
-    'spaulding', 'gasping', 'anisocoria', 'carina', 'cavatrial', 'port-a-cath', 'huber', 'picc'
-  ];
-  const easyKeywords = [
-    'abuela', 'niño', 'niña', 'lavado', 'higiene de manos', 'guantes', 'mascarilla', 'ayuno',
-    'claustrofobia', 'asertividad', 'escucha', 'empática', 'identificación', 'pulsera', 'barandillas',
-    'sabanilla', 'teléfono', 'saludar', 'nombre', 'pudor', 'desmayo', 'síncope', 'atragantamiento'
-  ];
-  if (hardKeywords.some(k => text.includes(k))) return 'dificil';
-  if (easyKeywords.some(k => text.includes(k))) return 'facil';
-  return 'medio';
+function toggleTheme() {
+  const isDark = document.body.classList.toggle('dark-mode');
+  const btn = $('btn-theme');
+  if (btn) btn.textContent = isDark ? '☀️ Claro' : '🌙 Oscuro';
+  World3D.setDarkTheme(isDark);
+  SoundFX.sfxClick();
 }
 
-function setDifficulty(level) {
+function toggleAudio() {
+  SoundFX.enabled = !SoundFX.enabled;
+  if (SoundFX.enabled) SoundFX.init();
+  const btn = $('btn-audio');
+  if (btn) {
+    btn.textContent = SoundFX.enabled ? '🔊 Música ON' : '🔇 Música OFF';
+    btn.classList.toggle('active', SoundFX.enabled);
+  }
+}
+
+function resetCam() {
+  World3D.resetCamera();
   SoundFX.sfxClick();
-  difficultyLevel = level;
+}
+
+function toggleLobbyDrawer() {
+  lobbyCollapsed = !lobbyCollapsed;
   renderLobby();
 }
 
-function toggleNoTimerMode() {
+function setGameMode(mode) {
+  gameMode = mode;
   SoundFX.sfxClick();
-  noTimerMode = !noTimerMode;
   renderLobby();
+}
+
+function toggleMixTopic(id) {
+  const idx = mixSelection.indexOf(id);
+  if (idx >= 0) {
+    if (mixSelection.length <= 1) {
+      showToast('Selecciona al menos 1 tema para la guardia.');
+      return;
+    }
+    mixSelection.splice(idx, 1);
+  } else {
+    mixSelection.push(id);
+  }
+  SoundFX.sfxClick();
+  renderLobby();
+}
+
+function renderLobby() {
+  if (gameState && gameState.timerId) {
+    clearInterval(gameState.timerId);
+  }
+  gameState = null;
+  SoundFX.setMode('ambient');
+  $('btn-lobby').style.display = 'none';
+  $('brand-icon').textContent = '☢️';
+  $('top-title').textContent = 'Turno en Radiaciones';
+  $('top-subtitle').textContent = 'Complejo Hospitalario · Haz clic en una sala o usa el menú';
+
+  if (World3D.mode !== 'hub') {
+    World3D.buildHub();
+  }
+
+  const zInfo = ZONES[selectedTopic] || ZONES[0];
+
+  $('app').innerHTML = `
+    <div class="lobby-grid">
+      <div class="glass-box lobby-drawer">
+        <div class="drawer-header" onclick="toggleLobbyDrawer()">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:1.15rem">${zInfo.icon}</span>
+            <div>
+              <div style="font-size:0.86rem;font-weight:800">Configurar Guardia</div>
+              <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">${gameMode === 'solo' ? 'Individual' : 'Multijugador VS'} · ${zInfo.short}</div>
+            </div>
+          </div>
+          <button class="drawer-toggle-btn" type="button">${lobbyCollapsed ? '▲ Abrir' : '▼ Ocultar'}</button>
+        </div>
+
+        ${lobbyCollapsed ? '' : `
+          <div style="margin-top:11px">
+            <div class="mode-tabs">
+              <button class="mode-tab ${gameMode === 'solo' ? 'active' : ''}" onclick="setGameMode('solo')">👤 Individual</button>
+              <button class="mode-tab ${gameMode === 'vs' ? 'active' : ''}" onclick="setGameMode('vs')">⚔️ Duelo VS (2-4)</button>
+            </div>
+
+            ${gameMode === 'solo' ? `
+              <input class="team-input" type="text" maxlength="28" value="${soloName.replace(/"/g, '&quot;')}"
+                placeholder="Tu nombre o equipo..." oninput="soloName = this.value">
+            ` : `
+              <div class="vs-players-grid">
+                ${vsPlayers.map((p, i) => `
+                  <div class="vs-input-wrap">
+                    <span class="dot-color" style="background:${TEAM_COLORS[i]}"></span>
+                    <input type="text" maxlength="16" value="${p.replace(/"/g, '&quot;')}"
+                      placeholder="Jugador ${i + 1}" oninput="vsPlayers[${i}] = this.value">
+                  </div>
+                `).join('')}
+              </div>
+            `}
+
+            <select class="theme-select" onchange="selectedTopic = Number(this.value); renderLobby();">
+              ${Object.values(ZONES).map(z => `
+                <option value="${z.id}" ${selectedTopic === z.id ? 'selected' : ''}>
+                  ${z.icon} ${z.name}
+                </option>
+              `).join('')}
+            </select>
+
+            ${selectedTopic === 0 ? `
+              <div class="mix-panel">
+                <div style="font-size:0.71rem;font-weight:800;color:var(--text-muted)">Temas incluidos en la Guardia Mixta:</div>
+                <div class="mix-pills">
+                  ${[1, 2, 3, 4, 5, 6, 7, 8].map(id => {
+                    const z = ZONES[id];
+                    const on = mixSelection.includes(id);
+                    return `<button type="button" class="mix-pill ${on ? 'on' : ''}" style="--mc:${z.hex}" onclick="toggleMixTopic(${id})">${z.icon} ${z.code}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <button class="btn-next" style="margin-top:11px" onclick="launchShiftFromLobby()">
+              🚀 Comenzar Guardia (${zInfo.code})
+            </button>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function launchShiftFromLobby() {
+  const zId = Number(selectedTopic);
+  if (zId > 0 && World3D.mode === 'hub') {
+    World3D.walkHouseToRoom(zId, () => startShift(zId));
+  } else {
+    startShift(zId);
+  }
 }
 
 function shuffleArray(arr) {
@@ -3891,361 +4463,115 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function highlightZone(zoneId) {
-  World3D.hoveredZone = zoneId;
-}
-
-function toggleAudio() {
-  SoundFX.init();
-  SoundFX.enabled = !SoundFX.enabled;
-  const btn = $('btn-audio');
-  btn.textContent = SoundFX.enabled ? '🔊 Música ON' : '🔇 Música OFF';
-  btn.classList.toggle('active', SoundFX.enabled);
-}
-
-function resetCam() {
-  SoundFX.sfxClick();
-  World3D.resetCamera();
-}
-
-function toggleTheme() {
-  isDarkMode = !isDarkMode;
-  document.body.classList.toggle('dark-mode', isDarkMode);
-  $('btn-theme').textContent = isDarkMode ? '☀️ Claro' : '🌙 Oscuro';
-  World3D.setDarkTheme(isDarkMode);
-}
-
-function goLobby() {
-  clearInterval(questionTimer);
-  gameState = null;
-  $('btn-lobby').style.display = 'none';
-  $('brand-icon').textContent = '☢️';
-  $('top-title').textContent = 'Turno en Radiaciones';
-  $('top-subtitle').textContent = 'Complejo Hospitalario · Haz clic en una sala o usa el menú';
-  SoundFX.setMode('ambient');
-  World3D.buildHospitalHub();
-  renderLobby();
-}
-
-function setLobbyMode(mode) {
-  SoundFX.init();
-  SoundFX.sfxClick();
-  lobbyMode = mode;
-  renderLobby();
-}
-
-function toggleDrawer() {
-  SoundFX.sfxClick();
-  drawerCollapsed = !drawerCollapsed;
-  renderLobby();
-}
-
-function setCasesPerShift(n) {
-  SoundFX.sfxClick();
-  casesPerShift = n;
-  renderLobby();
-}
-
-function toggleMixTheme(tId) {
-  SoundFX.sfxClick();
-  if (selectedMixThemes.includes(tId)) {
-    if (selectedMixThemes.length <= 1) {
-      showToast('Selecciona al menos 1 tema para el Turno Mixto');
-      return;
-    }
-    selectedMixThemes = selectedMixThemes.filter(id => id !== tId);
-  } else {
-    selectedMixThemes = [...selectedMixThemes, tId].sort((a, b) => a - b);
-  }
-  World3D.createHubPins();
-  renderLobby();
-}
-
-function setAllMixThemes(all) {
-  SoundFX.sfxClick();
-  selectedMixThemes = all ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3];
-  World3D.createHubPins();
-  renderLobby();
-}
-
-function renderLobby() {
-  const selZone = ZONES[selectedZoneDropdown] || ZONES[0];
-
-  $('app').innerHTML = `
-    <div class="lobby-grid">
-      <section class="glass-box lobby-drawer">
-        <div class="drawer-header" onclick="toggleDrawer()">
-          <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-size:1.1rem">🎮</span>
-            <span style="font-weight:800;font-size:0.9rem">Configurar Guardia</span>
-          </div>
-          <button type="button" class="drawer-toggle-btn">
-            ${drawerCollapsed ? '▲ Abrir menú' : '▼ Ocultar menú'}
-          </button>
-        </div>
-
-        ${drawerCollapsed ? '' : `
-          <div style="margin-top:10px">
-            <div class="mode-tabs">
-              <button type="button" class="mode-tab ${lobbyMode === 'solo' ? 'active' : ''}" onclick="setLobbyMode('solo')">
-                🧑‍⚕️ Individual
-              </button>
-              <button type="button" class="mode-tab ${lobbyMode === 'vs' ? 'active' : ''}" onclick="setLobbyMode('vs')">
-                ⚔️ Multijugador / VS
-              </button>
-            </div>
-
-            ${lobbyMode === 'solo' ? `
-              <input class="team-input" type="text" maxlength="24"
-                     placeholder="Tu nombre (Ej: Ana, Técnico/a)"
-                     value="${soloName}"
-                     oninput="soloName = this.value">
-            ` : `
-              <div style="font-size:0.72rem;font-weight:700;color:var(--text-muted);margin-bottom:5px">
-                👥 Hasta 4 jugadores (deja vacío si juegan 2 o 3):
-              </div>
-              <div class="vs-players-grid">
-                ${[0, 1, 2, 3].map(i => `
-                  <div class="vs-input-wrap" style="border-color:${TEAM_COLORS[i]}66">
-                    <span class="dot-color" style="background:${TEAM_COLORS[i]}"></span>
-                    <input type="text" maxlength="16"
-                           placeholder="Técnico ${i + 1}${i >= 2 ? ' (opc)' : ''}"
-                           value="${vsPlayers[i]}"
-                           oninput="vsPlayers[${i}] = this.value">
-                  </div>
-                `).join('')}
-              </div>
-            `}
-
-            <select class="theme-select" onchange="selectedZoneDropdown = Number(this.value); renderLobby();">
-              <option value="0" ${selectedZoneDropdown === 0 ? 'selected' : ''}>🎲 Guardia · Turno Mixto</option>
-              ${[1, 2, 3, 4, 5, 6, 7, 8].map(id => `
-                <option value="${id}" ${selectedZoneDropdown === id ? 'selected' : ''}>
-                  ${ZONES[id].icon} Tema ${id}: ${ZONES[id].name}
-                </option>
-              `).join('')}
-            </select>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;flex-wrap:wrap">
-              <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted)">🎯 Dificultad:</span>
-              <div style="display:flex;gap:4px">
-                ${['facil', 'medio', 'dificil'].map(lvl => {
-                  const dCfg = DIFFICULTY_CFG[lvl];
-                  return `
-                    <button type="button" class="mix-pill ${difficultyLevel === lvl ? 'on' : ''}" onclick="setDifficulty('${lvl}')">
-                      ${dCfg.icon} ${dCfg.label}${noTimerMode ? '' : ` (${dCfg.time}s)`}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px">
-              <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted)">⏱️ Control de reloj:</span>
-              <button type="button" class="mix-pill ${noTimerMode ? 'on' : ''}" onclick="toggleNoTimerMode()">
-                ${noTimerMode ? '♾️ Modo Sin Tiempo (Activo)' : `⏱️ Con Tiempo (${DIFFICULTY_CFG[difficultyLevel].time}s)`}
-              </button>
-            </div>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px">
-              <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted)">📋 Casos por turno:</span>
-              <div style="display:flex;gap:5px">
-                ${[10, 20, 30, 50].map(n => `
-                  <button type="button" class="mix-pill ${casesPerShift === n ? 'on' : ''}" onclick="setCasesPerShift(${n})">
-                    ${n}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <p style="font-size:0.72rem;color:var(--text-muted);margin:6px 0 0 0;line-height:1.35">
-              ${selZone.desc} · <strong>${DIFFICULTY_CFG[difficultyLevel].label}:</strong> ${DIFFICULTY_CFG[difficultyLevel].desc}.
-            </p>
-
-            ${selectedZoneDropdown === 0 ? `
-              <div class="mix-panel">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
-                  <span style="font-size:0.74rem;font-weight:800">🎲 Temas seleccionados (${selectedMixThemes.length}/8):</span>
-                  <div style="display:flex;gap:4px">
-                    <button type="button" class="voice-btn" onclick="setAllMixThemes(true)">Todos</button>
-                    <button type="button" class="voice-btn" onclick="setAllMixThemes(false)">1-3</button>
-                  </div>
-                </div>
-                <div class="mix-pills">
-                  ${[1, 2, 3, 4, 5, 6, 7, 8].map(tId => {
-                    const zt = ZONES[tId];
-                    const active = selectedMixThemes.includes(tId);
-                    return `
-                      <button type="button" class="mix-pill ${active ? 'on' : ''}" style="--mc:${zt.hex}" onclick="toggleMixTheme(${tId})">
-                        ${active ? '✅' : '⬜'} T${tId}
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            <button class="btn-next" style="margin-top:10px;padding:10px 14px;font-size:0.86rem"
-                    onclick="startShift(${selectedZoneDropdown})">
-              🚀 Entrar en ${selectedZoneDropdown === 0 ? 'Turno Mixto' : `Tema ${selectedZoneDropdown}`}
-            </button>
-          </div>
-        `}
-      </section>
-    </div>
-  `;
-}
-
-function startShift(zoneId) {
+function startShift(topicId) {
   SoundFX.init();
   SoundFX.sfxClick();
 
-  let players = [];
-  if (lobbyMode === 'solo') {
-    players = [{ name: soloName.trim() || 'Técnico 1', color: TEAM_COLORS[0], score: 0, hits: 0, streak: 0 }];
-  } else {
-    const valid = vsPlayers
-      .map((n, idx) => ({
-        name: n.trim() || (idx < 2 ? `Técnico ${idx + 1}` : ''),
-        color: TEAM_COLORS[idx],
-        score: 0,
-        hits: 0,
-        streak: 0
-      }))
-      .filter(p => p.name.length > 0);
-    players = valid.length >= 2 ? valid : [
-      { name: 'Técnico 1', color: TEAM_COLORS[0], score: 0, hits: 0, streak: 0 },
-      { name: 'Técnico 2', color: TEAM_COLORS[1], score: 0, hits: 0, streak: 0 }
-    ];
-  }
+  const activeTopics = topicId === 0 ? [...mixSelection] : [topicId];
+  const rawPool = C.filter(item => activeTopics.includes(item[0]));
+  const totalQuestions = gameMode === 'vs' ? 12 : 10;
+  const selectedCases = shuffleArray(rawPool).slice(0, Math.min(totalQuestions, rawPool.length));
 
-  let basePool = zoneId === 0
-    ? C.filter(c => selectedMixThemes.includes(c[0]))
-    : C.filter(c => c[0] === zoneId);
-
-  if (!basePool.length) basePool = C;
-
-  // Filtrar y priorizar casos según la dificultad elegida (Fácil / Medio / Difícil)
-  const matchingDiff = basePool.filter(c => getCaseDifficulty(c) === difficultyLevel);
-  const secondaryDiff = basePool.filter(c => getCaseDifficulty(c) !== difficultyLevel);
-  let pool = matchingDiff.length >= casesPerShift
-    ? matchingDiff
-    : [...shuffleArray(matchingDiff), ...shuffleArray(secondaryDiff)];
-
-  let unseen = pool.filter(c => !seenCaseKeys.has(c[2]));
-  if (unseen.length < casesPerShift) {
-    pool.forEach(c => seenCaseKeys.delete(c[2]));
-    const rest = pool.filter(c => !unseen.includes(c));
-    pool = [...shuffleArray(unseen), ...shuffleArray(rest)];
-  } else {
-    pool = shuffleArray(unseen);
-  }
-
-  const totalQuestions = Math.min(pool.length, casesPerShift);
-  const pickedRaw = pool.slice(0, totalQuestions);
-  pickedRaw.forEach(c => seenCaseKeys.add(c[2]));
-
-  const selectedCases = pickedRaw.map(raw => {
-    const [tId, speaker, prompt, opts, correctIdx, explanation] = raw;
-    const mapped = opts.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
+  const cases = selectedCases.map(c => {
+    const optsWithFlag = c[3].map((txt, idx) => ({ txt, isOk: idx === c[4] }));
+    const shuffledOpts = shuffleArray(optsWithFlag);
     return {
-      themeId: tId,
-      speaker,
-      prompt,
-      options: shuffleArray(mapped),
-      explanation
+      zoneId: c[0],
+      speaker: c[1],
+      text: c[2],
+      options: shuffledOpts.map(o => o.txt),
+      correctIdx: shuffledOpts.findIndex(o => o.isOk),
+      rationale: c[5]
     };
   });
 
-  const roundMaxTime = DIFFICULTY_CFG[difficultyLevel].time;
+  let players = [];
+  if (gameMode === 'solo') {
+    players = [{ name: soloName.trim() || 'Técnico/a de Guardia', score: 0, streak: 0, correct: 0, color: TEAM_COLORS[0] }];
+  } else {
+    const valid = vsPlayers.map((n, i) => ({ name: n.trim(), color: TEAM_COLORS[i] })).filter(p => p.name.length > 0);
+    if (valid.length < 2) {
+      valid.push({ name: 'Equipo A', color: TEAM_COLORS[0] }, { name: 'Equipo B', color: TEAM_COLORS[1] });
+    }
+    players = valid.map(p => ({ name: p.name, score: 0, streak: 0, correct: 0, color: p.color }));
+  }
 
   gameState = {
-    zoneId,
+    topicId,
+    cases,
+    index: 0,
     players,
     turnIdx: 0,
-    qIdx: 0,
-    cases: selectedCases,
     answered: false,
-    chosenIdx: null,
-    maxTime: roundMaxTime,
-    timeLeft: roundMaxTime,
-    noTimer: noTimerMode,
-    difficulty: difficultyLevel,
-    safety: 100
+    chosenIdx: -1,
+    timeLeft: 30,
+    maxTime: 30,
+    noTimer: false,
+    timerId: null
   };
 
   $('btn-lobby').style.display = 'inline-flex';
-  const z = ZONES[zoneId];
-  const dCfg = DIFFICULTY_CFG[difficultyLevel];
-  $('brand-icon').textContent = z.icon;
-  $('top-title').textContent = zoneId === 0 ? z.name : `Tema ${zoneId} · ${z.name}`;
-  $('top-subtitle').textContent = `${lobbyMode === 'vs' ? `Modo VS (${players.length} técnicos)` : 'Turno Individual'} · ${dCfg.label} · ${noTimerMode ? 'Sin tiempo' : `${roundMaxTime}s`}`;
-
   SoundFX.setMode('quiz');
-  const firstCase = selectedCases[0];
-  const firstRoom = firstCase?.themeId || (zoneId === 0 ? 1 : zoneId);
-  World3D.buildRoomScene(firstRoom);
-  World3D.spawnRoomPatient(firstCase?.speaker || '', firstRoom, firstCase?.prompt || '');
-  startQuestion();
+  loadCurrentQuestion();
 }
 
-function startQuestion() {
-  clearInterval(questionTimer);
-  const q = gameState.cases[gameState.qIdx];
-  if (!q) {
-    finishShift();
-    return;
-  }
-  if (gameState.zoneId === 0) {
-    World3D.buildRoomScene(q.themeId);
-    World3D.spawnRoomPatient(q.speaker, q.themeId, q.prompt);
-  } else if (gameState.qIdx > 0) {
-    World3D.spawnRoomPatient(q.speaker, q.themeId, q.prompt);
-  }
+function loadCurrentQuestion() {
+  if (!gameState) return;
+  if (gameState.timerId) clearInterval(gameState.timerId);
+
+  const q = gameState.cases[gameState.index];
+  const z = ZONES[q.zoneId] || ZONES[1];
 
   gameState.answered = false;
-  gameState.chosenIdx = null;
-  gameState.timeLeft = gameState.maxTime;
-  SoundFX.speakWiiSims(q.speaker, q.prompt.length);
+  gameState.chosenIdx = -1;
+  gameState.timeLeft = 30;
+  gameState.maxTime = 30;
+
+  $('brand-icon').textContent = z.icon;
+  $('top-title').textContent = `${z.code} · ${z.name}`;
+  $('top-subtitle').textContent = `Caso ${gameState.index + 1} de ${gameState.cases.length} · ${gameMode === 'solo' ? 'Guardia Individual' : 'Duelo VS por Turnos'}`;
+
+  World3D.buildRoom(q.zoneId, q.speaker);
+  SoundFX.speakWiiSims(q.speaker, q.text.length);
 
   renderQuestion();
 
-  if (gameState.noTimer) return;
-
-  questionTimer = setInterval(() => {
-    if (gameState.answered) return;
-    gameState.timeLeft--;
-    const timerEl = $('hud-timer');
-    if (timerEl) {
-      timerEl.textContent = `⏱️ ${gameState.timeLeft}s`;
-      timerEl.classList.toggle('danger', gameState.timeLeft <= 7);
-    }
-    const barEl = $('time-bar-fill');
-    if (barEl) {
-      const pct = Math.max(0, (gameState.timeLeft / gameState.maxTime) * 100);
-      barEl.style.width = `${pct}%`;
-      barEl.classList.toggle('warn', gameState.timeLeft <= gameState.maxTime * 0.5 && gameState.timeLeft > 7);
-      barEl.classList.toggle('critical', gameState.timeLeft <= 7);
-    }
+  gameState.timerId = setInterval(() => {
+    if (!gameState || gameState.answered) return;
+    gameState.timeLeft -= 1;
+    updateTimerUI();
     if (gameState.timeLeft <= 0) {
+      clearInterval(gameState.timerId);
       handleAnswer(-1);
     }
   }, 1000);
 }
 
+function updateTimerUI() {
+  if (!gameState) return;
+  const pill = $('hud-timer');
+  const bar = $('time-bar-fill');
+  if (pill) {
+    pill.textContent = `⏱️ ${Math.max(0, gameState.timeLeft)}s`;
+    pill.classList.toggle('danger', gameState.timeLeft <= 7);
+  }
+  if (bar) {
+    const pct = Math.max(0, (gameState.timeLeft / gameState.maxTime) * 100);
+    bar.style.width = `${pct}%`;
+    bar.className = 'time-bar-fill ' + (gameState.timeLeft <= 7 ? 'critical' : gameState.timeLeft <= 14 ? 'warn' : '');
+  }
+}
+
 function renderQuestion() {
-  const q = gameState.cases[gameState.qIdx];
-  const zone = ZONES[q.themeId];
-  const currentPlayer = gameState.players[gameState.turnIdx];
+  if (!gameState) return;
+  const q = gameState.cases[gameState.index];
+  const z = ZONES[q.zoneId] || ZONES[1];
+  const activePlayer = gameState.players[gameState.turnIdx];
   const letters = ['A', 'B', 'C', 'D'];
-  const pct = gameState.noTimer ? 100 : Math.max(0, (gameState.timeLeft / gameState.maxTime) * 100);
-  const barStateClass = gameState.noTimer
-    ? ''
-    : (gameState.timeLeft <= 7 ? 'critical' : (gameState.timeLeft <= gameState.maxTime * 0.5 ? 'warn' : ''));
-  const dCfg = DIFFICULTY_CFG[gameState.difficulty];
+  const isCorrect = gameState.chosenIdx === q.correctIdx;
 
   $('app').innerHTML = `
-    <div class="game-shell" style="--turn-color:${currentPlayer.color};--turn-border:${currentPlayer.color}66">
+    <div class="game-shell">
       <div class="hud-strip">
         <div class="scoreboard-row">
           ${gameState.players.map((p, idx) => `
@@ -4253,176 +4579,185 @@ function renderQuestion() {
               <span class="dot-color" style="background:${p.color}"></span>
               <span>${p.name}</span>
               <span style="color:${p.color};font-weight:800">${p.score} pts</span>
-              ${p.streak >= 2 ? `<span>🔥${p.streak}</span>` : ''}
+              ${p.streak >= 2 ? `<span title="Racha">🔥${p.streak}</span>` : ''}
             </div>
           `).join('')}
         </div>
 
         <div class="metrics-row">
-          <div class="metric-chip">${dCfg.icon} ${dCfg.label}</div>
-          <div class="metric-chip">📋 Caso ${gameState.qIdx + 1}/${gameState.cases.length}</div>
-          <div class="metric-chip">🛡️ Seguridad ${gameState.safety}%</div>
-          <div class="metric-chip timer-pill ${!gameState.noTimer && gameState.timeLeft <= 7 ? 'danger' : ''}" id="hud-timer">
-            ${gameState.noTimer ? '♾️ Sin tiempo' : `⏱️ ${gameState.timeLeft}s`}
-          </div>
+          <div class="metric-chip">📋 ${gameState.index + 1}/${gameState.cases.length}</div>
+          <div class="metric-chip timer-pill ${gameState.timeLeft <= 7 ? 'danger' : ''}" id="hud-timer">⏱️ ${gameState.timeLeft}s</div>
         </div>
       </div>
 
-      <section class="dialogue-card">
+      <div class="dialogue-card" style="--turn-color:${activePlayer.color};--turn-border:${activePlayer.color}55">
         <div class="time-bar-track">
-          <div class="time-bar-fill ${barStateClass}" id="time-bar-fill"
-               style="width:${pct}%;${gameState.noTimer ? `background:${currentPlayer.color}` : ''}"></div>
+          <div class="time-bar-fill ${gameState.timeLeft <= 7 ? 'critical' : gameState.timeLeft <= 14 ? 'warn' : ''}"
+               id="time-bar-fill" style="width:${(gameState.timeLeft / gameState.maxTime) * 100}%"></div>
         </div>
 
         <div class="case-meta">
-          <span class="zone-badge" style="background:${zone.hex}">
-            ${zone.icon} Tema ${zone.id} · ${zone.name}
-          </span>
-          <span class="turn-banner">
-            ${gameState.players.length > 1 ? `⚔️ Turno de ${currentPlayer.name}` : `🧑‍⚕️ En guardia: ${currentPlayer.name}`}
-          </span>
+          <span class="zone-badge" style="background:${z.hex}">${z.icon} ${z.code} · ${z.name}</span>
+          <span class="turn-banner">🩺 Turno de ${activePlayer.name}</span>
         </div>
 
         <div class="speaker-bubble">
-          <div class="speaker-name" style="justify-content:space-between">
-            <span>${q.speaker.toLowerCase().includes('house') ? '🦯' : '🩺'} ${q.speaker}</span>
-            <button type="button" class="voice-btn" onclick="SoundFX.speakWiiSims('${q.speaker.replace(/'/g, '')}', ${q.prompt.length})">
-              🗣️ Escuchar voz
-            </button>
+          <div class="speaker-name">
+            <span>🗣️ ${q.speaker}</span>
+            <button type="button" class="voice-btn" onclick="SoundFX.speakWiiSims('${q.speaker.replace(/'/g, "\\'")}', ${q.text.length})">🔊 Voz</button>
           </div>
-          <div class="case-text">${q.prompt}</div>
+          <div class="case-text">${q.text}</div>
         </div>
 
         <div class="options-grid">
           ${q.options.map((opt, idx) => {
             let cls = 'opt-btn';
             if (gameState.answered) {
-              if (opt.isCorrect) cls += ' correct';
+              if (idx === q.correctIdx) cls += ' correct';
               else if (idx === gameState.chosenIdx) cls += ' wrong';
             }
             return `
               <button class="${cls}" ${gameState.answered ? 'disabled' : ''} onclick="handleAnswer(${idx})">
                 <span class="opt-letter">${letters[idx]}</span>
-                <span>${opt.text}</span>
+                <span>${opt}</span>
               </button>
             `;
           }).join('')}
         </div>
 
         ${gameState.answered ? `
-          <div class="feedback-box ${gameState.chosenIdx >= 0 && q.options[gameState.chosenIdx]?.isCorrect ? 'ok' : 'ko'}">
+          <div class="feedback-box ${isCorrect ? 'ok' : 'ko'}">
             <div style="flex:1;min-width:220px">
-              <div style="font-weight:800;font-size:0.86rem;margin-bottom:3px">
-                ${gameState.chosenIdx === -1
-                  ? '⏰ ¡Tiempo agotado!'
-                  : (q.options[gameState.chosenIdx]?.isCorrect
-                      ? `✅ ¡Actuación correcta, ${currentPlayer.name}!`
-                      : `⚠️ Revisión de protocolo (${currentPlayer.name})`)}
+              <div style="font-size:0.86rem;font-weight:800;margin-bottom:3px;color:${isCorrect ? '#059669' : '#dc2626'}">
+                ${gameState.chosenIdx === -1 ? '⌛ ¡Tiempo agotado!' : isCorrect ? '✅ ¡Diagnóstico y actuación impecables!' : '❌ Actuación incorrecta'}
               </div>
-              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.4">
-                ${q.explanation}
-              </div>
+              <div style="font-size:0.8rem;line-height:1.4;color:var(--text-main)">${q.rationale}</div>
             </div>
-            <button class="btn-next" style="width:auto;padding:10px 18px;background:${currentPlayer.color}" onclick="nextQuestion()">
-              ${gameState.qIdx + 1 < gameState.cases.length ? 'Siguiente caso →' : 'Ver resultados 🏆'}
+            <button class="btn-next" style="width:auto;min-width:190px" onclick="nextQuestion()">
+              ${gameState.index + 1 < gameState.cases.length ? 'Siguiente Caso ➡️' : 'Ver Resultados 🏆'}
             </button>
           </div>
         ` : ''}
-      </section>
+      </div>
     </div>
   `;
 }
 
-function handleAnswer(idx) {
-  if (gameState.answered) return;
-  clearInterval(questionTimer);
+function handleAnswer(chosenIdx) {
+  if (!gameState || gameState.answered) return;
   gameState.answered = true;
-  gameState.chosenIdx = idx;
+  gameState.chosenIdx = chosenIdx;
+  if (gameState.timerId) clearInterval(gameState.timerId);
 
-  const q = gameState.cases[gameState.qIdx];
+  const q = gameState.cases[gameState.index];
   const player = gameState.players[gameState.turnIdx];
-  const isOk = idx >= 0 && q.options[idx]?.isCorrect;
+  const isCorrect = chosenIdx === q.correctIdx;
 
-  if (isOk) {
-    SoundFX.sfxCorrect();
-    World3D.triggerCharacterReaction(true);
-    const speedBonus = gameState.noTimer ? 40 : Math.max(20, Math.round((gameState.timeLeft / gameState.maxTime) * 90));
-    const streakBonus = player.streak * 25;
-    player.score += 100 + speedBonus + streakBonus;
-    player.hits += 1;
+  if (isCorrect) {
+    const timeBonus = Math.max(0, gameState.timeLeft * 3);
     player.streak += 1;
-    gameState.safety = Math.min(100, gameState.safety + 2);
+    player.correct += 1;
+    player.score += 100 + timeBonus + (player.streak >= 2 ? 25 : 0);
+    SoundFX.sfxCorrect();
+    World3D.triggerAnswerReaction(true);
   } else {
-    SoundFX.sfxWrong();
-    World3D.triggerCharacterReaction(false);
     player.streak = 0;
-    gameState.safety = Math.max(40, gameState.safety - 8);
+    SoundFX.sfxWrong();
+    World3D.triggerAnswerReaction(false);
   }
 
   renderQuestion();
 }
 
 function nextQuestion() {
+  if (!gameState) return;
   SoundFX.sfxClick();
-  World3D.triggerPatientLeave(() => {
-    gameState.qIdx += 1;
+  gameState.index += 1;
+  if (gameState.index >= gameState.cases.length) {
+    renderSummary();
+    return;
+  }
+  if (gameMode === 'vs') {
     gameState.turnIdx = (gameState.turnIdx + 1) % gameState.players.length;
-    startQuestion();
-  });
+  }
+  loadCurrentQuestion();
 }
 
-function finishShift() {
-  clearInterval(questionTimer);
-  SoundFX.setMode('victory');
-  const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
-  const top = sorted[0];
+function renderSummary() {
+  if (!gameState) return;
+  if (gameState.timerId) clearInterval(gameState.timerId);
+
+  const ranking = [...gameState.players].sort((a, b) => b.score - a.score);
+  const medals = ['🥇', '🥈', '🥉', '🎖️'];
+  const passedSolo = ranking[0].correct >= Math.ceil(gameState.cases.length / 2);
+
+  if (gameMode === 'vs') {
+    SoundFX.setMode('victory');
+    World3D.buildPodium(ranking);
+  } else {
+    SoundFX.setMode(passedSolo ? 'victory' : 'ambient');
+    const lastCase = gameState.cases[gameState.cases.length - 1];
+    World3D.triggerSoloFinale(lastCase ? lastCase.zoneId : (gameState.topicId || 1), passedSolo);
+  }
+
+  $('top-title').textContent = 'Guardia Completada';
+  $('top-subtitle').textContent = gameMode === 'vs'
+    ? `Podio Final · Ganador: ${ranking[0].name}`
+    : (passedSolo ? `¡Guardia superada! (${ranking[0].correct}/${gameState.cases.length} aciertos)` : `Turno complicado (${ranking[0].correct}/${gameState.cases.length} aciertos)`);
 
   $('app').innerHTML = `
     <div class="summary-card">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-        <div style="font-size:2.1rem">🏆</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div>
-          <h2 style="font-size:1.25rem;font-weight:800">¡Guardia Completada!</h2>
-          <p style="font-size:0.82rem;color:var(--text-muted)">
-            ${gameState.players.length > 1
-              ? `Victoria para <strong>${top.name}</strong> con ${top.score} puntos · Seguridad global ${gameState.safety}%`
-              : `Excelente turno, <strong>${top.name}</strong> · Seguridad clínica final: ${gameState.safety}%`}
-          </p>
+          <div style="font-size:1.15rem;font-weight:800">🏆 Resumen del Turno Clínico</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600">
+            ${gameMode === 'vs' ? 'Clasificación final en el podio hospitalario' : (passedSolo ? '¡House y el paciente celebran el éxito de tu guardia!' : 'El paciente se ha marchado y House llora los fallos...')}
+          </div>
         </div>
+        <span class="zone-badge" style="background:${ranking[0].color}">⭐ ${ranking[0].name}</span>
       </div>
 
       <div class="podium-list">
-        ${sorted.map((p, i) => `
+        ${ranking.map((p, i) => `
           <div class="podium-item ${i === 0 ? 'winner' : ''}">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🎖️'}</span>
+            <div style="display:flex;align-items:center;gap:9px">
+              <span style="font-size:1.15rem">${medals[i] || '🏅'}</span>
               <span class="dot-color" style="background:${p.color}"></span>
               <span>${p.name}</span>
             </div>
             <div style="display:flex;align-items:center;gap:12px">
-              <span style="font-size:0.78rem;color:var(--text-muted)">${p.hits} aciertos</span>
-              <span style="color:var(--accent)">${p.score} pts</span>
+              <span style="font-size:0.76rem;color:var(--text-muted)">${p.correct} aciertos</span>
+              <span style="color:${p.color};font-weight:800">${p.score} pts</span>
             </div>
           </div>
         `).join('')}
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn-next" style="flex:1" onclick="startShift(${gameState.zoneId})">
-          🔄 Repetir guardia
-        </button>
-        <button class="icon-btn" style="padding:12px 18px;font-size:0.86rem" onclick="goLobby()">
-          🏥 Volver al Hospital 3D
-        </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="icon-btn" style="justify-content:center;padding:12px" onclick="goLobby()">🏥 Volver al Hospital</button>
+        <button class="btn-next" onclick="startShift(${gameState.topicId})">🔄 Repetir Guardia</button>
       </div>
     </div>
   `;
 }
 
-window.onload = () => {
+function goLobby() {
+  SoundFX.sfxClick();
+  World3D.buildHub();
+  renderLobby();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
   World3D.init();
   renderLobby();
-};
+  const unlockAudio = () => {
+    SoundFX.init();
+    window.removeEventListener('pointerdown', unlockAudio);
+    window.removeEventListener('keydown', unlockAudio);
+  };
+  window.addEventListener('pointerdown', unlockAudio);
+  window.addEventListener('keydown', unlockAudio);
+});
 </script>
 </body>
 </html>
