@@ -3314,12 +3314,12 @@ const SoundFX = {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        try { this.ctx = new AudioCtx({ latencyHint: 'playback' }); } catch (e) { this.ctx = new AudioCtx(); }
         const compressor = this.ctx.createDynamicsCompressor();
-        compressor.threshold.setValueAtTime(-24, this.ctx.currentTime);
+        compressor.threshold.setValueAtTime(-20, this.ctx.currentTime);
         compressor.knee.setValueAtTime(12, this.ctx.currentTime);
-        compressor.ratio.setValueAtTime(8, this.ctx.currentTime);
-        compressor.attack.setValueAtTime(0.003, this.ctx.currentTime);
+        compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+        compressor.attack.setValueAtTime(0.01, this.ctx.currentTime);
         compressor.release.setValueAtTime(0.15, this.ctx.currentTime);
 
         this.masterGain = this.ctx.createGain();
@@ -3344,14 +3344,14 @@ const SoundFX = {
 
   tone(freq, dur, type = 'sine', gainVal = 0.04, delay = 0) {
     if (!this.enabled || !this.ctx || !this.masterGain || freq <= 0) return;
-    const t = this.ctx.currentTime + delay;
+    const t = this.now() + delay;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(gainVal, t + 0.022);
-    g.gain.setValueAtTime(gainVal * 0.85, t + Math.max(0.03, dur * 0.65));
+    g.gain.linearRampToValueAtTime(gainVal * 0.85, t + Math.max(0.03, dur * 0.65));
     g.gain.linearRampToValueAtTime(0.00001, t + dur);
     osc.connect(g);
     g.connect(this.masterGain);
@@ -3366,7 +3366,7 @@ const SoundFX = {
 
   kickHeartbeat(delay = 0, gainVal = 0.038) {
     if (!this.enabled || !this.ctx || !this.masterGain) return;
-    const t = this.ctx.currentTime + delay;
+    const t = this.now() + delay;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'sine';
@@ -3383,13 +3383,14 @@ const SoundFX = {
 
   softSnare(delay = 0, gainVal = 0.007) {
     if (!this.enabled || !this.ctx || !this.masterGain) return;
-    const t = this.ctx.currentTime + delay;
-    const bufferSize = Math.floor(this.ctx.sampleRate * 0.045);
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      const env = Math.sin((i / bufferSize) * Math.PI);
-      data[i] = (Math.random() * 2 - 1) * env;
+    const t = this.now() + delay;
+    let buffer = this._snb;
+    if (!buffer) {
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.045);
+      buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      this._snb = buffer;
     }
     const noise = this.ctx.createBufferSource();
     noise.buffer = buffer;
@@ -3442,7 +3443,7 @@ const SoundFX = {
         const f = baseFreq * inflection;
         const delay = i * 0.088;
         const dur = 0.072;
-        const t = this.ctx.currentTime + delay;
+        const t = this.now() + delay;
 
         const osc = this.ctx.createOscillator();
         const filter = this.ctx.createBiquadFilter();
@@ -3478,12 +3479,17 @@ const SoundFX = {
   // Groove trip-hop a ~77 BPM al estilo de la intro de House (Cm - Bb - Ab - G)
   noiseHit(dur, ftype, freq, gainVal, delay = 0, q = 1) {
     if (!this.enabled || !this.ctx || !this.masterGain) return;
-    const t = this.ctx.currentTime + delay;
-    const n = Math.floor(this.ctx.sampleRate * dur);
-    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    const fade = Math.floor(this.ctx.sampleRate * 0.003);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * Math.min(1, i / fade);
+    const t = this.now() + delay;
+    this._nb = this._nb || {};
+    let buf = this._nb[dur];
+    if (!buf) {
+      const n = Math.floor(this.ctx.sampleRate * dur);
+      buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      const fade = Math.floor(this.ctx.sampleRate * 0.003);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * Math.min(1, i / fade);
+      this._nb[dur] = buf;
+    }
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     const f = this.ctx.createBiquadFilter();
@@ -3515,7 +3521,7 @@ const SoundFX = {
   harpsi(freq, dur = 0.5, gainVal = 0.03, delay = 0) {
     if (!this.enabled || !this.ctx || !this.masterGain || freq <= 0) return;
     this.ensureEcho();
-    const t = this.ctx.currentTime + delay;
+    const t = this.now() + delay;
     const g = this.ctx.createGain();
     const f = this.ctx.createBiquadFilter();
     f.type = 'lowpass';
@@ -3538,7 +3544,7 @@ const SoundFX = {
 
   pad(freq, dur, gainVal, attack = 0.7) {
     if (!this.enabled || !this.ctx || !this.masterGain) return;
-    const t = this.ctx.currentTime;
+    const t = this.now();
     const o = this.ctx.createOscillator();
     const f = this.ctx.createBiquadFilter();
     const g = this.ctx.createGain();
@@ -3554,7 +3560,7 @@ const SoundFX = {
   lead(freq, dur, gainVal, delay = 0) {
     if (!this.enabled || !this.ctx || !this.masterGain) return;
     this.ensureEcho();
-    const t = this.ctx.currentTime + delay;
+    const t = this.now() + delay;
     const o = this.ctx.createOscillator();
     const vib = this.ctx.createOscillator();
     const vg = this.ctx.createGain();
@@ -3566,7 +3572,7 @@ const SoundFX = {
     f.type = 'lowpass'; f.frequency.value = 1500;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(gainVal, t + 0.06);
-    g.gain.setValueAtTime(gainVal * 0.8, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(gainVal * 0.8, t + dur * 0.7);
     g.gain.linearRampToValueAtTime(0.0001, t + dur);
     o.connect(f); f.connect(g); g.connect(this.masterGain);
     if (this.echoSend) g.connect(this.echoSend);
@@ -3576,22 +3582,32 @@ const SoundFX = {
   tick(gainVal) { this.noiseHit(0.02, 'bandpass', 4200, gainVal, 0, 8); },
   rim(delay, gainVal) { this.noiseHit(0.05, 'bandpass', 2400, gainVal, delay, 3); this.tone(900, 0.04, 'triangle', gainVal * 0.8, delay); },
 
+  now() { return this.ctx.currentTime + (this._off || 0); },
+
+  // Duración de una corchea: se acelera hasta un 40 % cuando se acaba el tiempo en las actividades
+  stepDur() {
+    const BASE = 0.194; // negra = 155
+    if (this.mode === 'quiz' && typeof gameState !== 'undefined' && gameState && !gameState.answered && !gameState.noTimer) {
+      const ratio = Math.max(0, Math.min(1, gameState.timeLeft / (gameState.maxTime || 30)));
+      return BASE * (0.6 + ratio * 0.4);
+    }
+    return BASE;
+  },
+
   startLoop() {
-    if (this.timer) clearTimeout(this.timer);
-    const BASE = 194; // 1 corchea a negra = 155
-    const loop = () => {
-      if (this.enabled && this.ctx && this.ctx.state === 'running') {
-        this.playMusicStep();
+    if (this.timer) clearInterval(this.timer);
+    this.nextT = 0;
+    this.timer = setInterval(() => {
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') { this.nextT = 0; return; }
+      const now = this.ctx.currentTime;
+      if (this.nextT < now) this.nextT = now + 0.06;
+      while (this.nextT < now + 0.2) {
+        this._off = this.nextT - now;
+        try { this.playMusicStep(); } catch (e) {}
+        this._off = 0;
+        this.nextT += this.stepDur();
       }
-      let interval = BASE;
-      if (this.mode === 'quiz' && typeof gameState !== 'undefined' && gameState && !gameState.answered && !gameState.noTimer) {
-        const maxT = gameState.maxTime || 30;
-        const ratio = Math.max(0, Math.min(1, gameState.timeLeft / maxT));
-        interval = Math.round(BASE * (0.78 + ratio * 0.22));
-      }
-      this.timer = setTimeout(loop, interval);
-    };
-    loop();
+    }, 40);
   },
 
   // "House MD. European Intro (HD)": negra = 155, 4/4. 19 compases; en bucle se repite del 5 al 19 (sin la intro).
@@ -3658,7 +3674,7 @@ const SoundFX = {
     const bi = raw >= 19 ? 4 + ((raw - 4) % 15) : raw; // tras el compás 19 vuelve al 5
     const st = s % 8;
     const sw = (st % 2) ? 0.03 : 0;
-    const E = 0.194;
+    const E = this.stepDur();
     const hz = m => 440 * Math.pow(2, (m - 69) / 12) * pf;
     const sc = this.getScore();
     const play = (tbl, fn) => {
@@ -3741,9 +3757,10 @@ const World3D = {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
+    this._pr = Math.min(window.devicePixelRatio, ('ontouchstart' in window) ? 1.75 : 2.5);
+    this.renderer.setPixelRatio(this._pr);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = ('ontouchstart' in window) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.94;
     container.appendChild(this.renderer.domElement);
@@ -3795,6 +3812,7 @@ const World3D = {
     this.hubHouse = null;
     this.hubWalk = null;
     this.activePatient = null;
+    this.cprAssist = null;
     this.houseChar = null;
     this.isCprScene = false;
     this.reactionState = 'idle';
@@ -4865,18 +4883,31 @@ const World3D = {
       const victim = this.createCharacter('patient', 0x64748b);
       victim.rotation.x = -Math.PI / 2;
       victim.rotation.z = Math.PI / 2;
-      victim.position.set(-0.65, 0.24, 0.95);
+      victim.position.set(-0.7, 0.24, 1.0);
       this.worldGroup.add(victim);
 
+      // Sanitario amarillo (lado de la cámara) y sanitario azul (lado opuesto), de rodillas junto al tórax
       const rescuer = this.createSanitarioUniforme(true);
-      rescuer.position.set(0.05, 0.02, 1.65);
+      rescuer.position.set(0.0, 0.02, 1.72);
       rescuer.rotation.y = Math.PI;
       this.worldGroup.add(rescuer);
       this.activePatient = rescuer;
 
+      const rescuer2 = this.createSanitarioUniforme(true);
+      rescuer2.traverse(o => {
+        if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xfacc15) {
+          o.material = o.material.clone();
+          o.material.color.setHex(0x2563eb);
+        }
+      });
+      rescuer2.position.set(0.0, 0.02, 0.28);
+      rescuer2.rotation.y = 0;
+      this.worldGroup.add(rescuer2);
+      this.cprAssist = rescuer2;
+
       const house = this.createCharacter('house');
-      house.position.set(-1.75, 0.02, 1.55);
-      house.rotation.y = 0.55;
+      house.position.set(-2.25, 0.02, 1.25);
+      house.rotation.y = 0.5;
       this.worldGroup.add(house);
       this.houseChar = house;
     } else if (isHouseSpeaker) {
@@ -4941,7 +4972,14 @@ const World3D = {
     this.medicsOutside = [med1, med2];
   },
 
+  quipFor(isCorrect, timedOut) {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    if (isCorrect) return pick(['¡Vaya, no eres tan inútil! 👏', 'Correcto… qué disgusto 😏', '¡Bien! Ya puedo ver mi telenovela 📺', 'Ni yo lo habría hecho mejor. Bueno, sí 😎']);
+    return timedOut ? '¿Te has dormido? ¡Es una pregunta, no una siesta! 💤' : pick(['Todos mienten… y tú además te equivocas 🤦', 'Eso ni mi bastón lo diría 🦯', '¿Seguro que has estudiado? 🙄', 'Auch. Eso ha dolido hasta a mí 😬']);
+  },
+
   triggerReaction(isCorrect, onComplete, timedOut) {
+    this._forceQuip = (typeof gameState !== 'undefined' && gameState && gameState.quip) || null;
     this.resetComedyPose();
     this.gag = null;
     this.reactionState = isCorrect ? 'celebrate' : 'cry';
@@ -4965,6 +5003,7 @@ const World3D = {
   },
 
   say(char, text, ms) {
+    if (this._forceQuip && char === this.houseChar) { text = this._forceQuip; this._forceQuip = null; }
     const layer = $('gag-layer');
     if (!layer || !char) return;
     const el = document.createElement('div');
@@ -4979,15 +5018,21 @@ const World3D = {
     const now = performance.now();
     const w = window.innerWidth, h = window.innerHeight;
     const v = new THREE.Vector3();
+    const placed = [];
     this.bubbles = this.bubbles.filter(b => {
       if (now > b.until || !b.char.parent) { b.el.remove(); return false; }
       b.char.getWorldPosition(v);
       v.y += 2.05;
       v.project(this.camera);
-      const x = (v.x * 0.5 + 0.5) * w;
-      const y = (-v.y * 0.5 + 0.5) * h;
-      b.el.style.left = Math.max(80, Math.min(w - 80, x)) + 'px';
-      b.el.style.top = Math.max(70, y) + 'px';
+      let x = Math.max(80, Math.min(w - 80, (v.x * 0.5 + 0.5) * w));
+      let y = Math.max(70, Math.min(h * 0.42, (-v.y * 0.5 + 0.5) * h));
+      for (let k = 0; k < 4; k++) {
+        if (placed.some(q => Math.abs(q.x - x) < 200 && Math.abs(q.y - y) < 48)) y = Math.max(70, y - 52);
+      }
+      if (placed.some(q => Math.abs(q.x - x) < 200 && Math.abs(q.y - y) < 48)) x = Math.max(80, Math.min(w - 80, x + (x < w / 2 ? 210 : -210)));
+      placed.push({ x, y });
+      b.el.style.left = x + 'px';
+      b.el.style.top = y + 'px';
       return true;
     });
   },
@@ -5163,21 +5208,45 @@ const World3D = {
   bindEvents() {
     const dom = this.renderer.domElement;
 
+    dom.style.touchAction = 'none';
+    this._ptrs = new Map();
+    let pinchD = 1, pinchR = 20, moved = 0;
+
     dom.addEventListener('pointerdown', e => {
-      this.isDragging = true;
-      this.dragMoved = false;
-      this.prevMouse = { x: e.clientX, y: e.clientY };
+      try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+      this._ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this._ptrs.size === 1) {
+        this.isDragging = true;
+        this.dragMoved = false;
+        moved = 0;
+        this.prevMouse = { x: e.clientX, y: e.clientY };
+      } else if (this._ptrs.size === 2) {
+        const [a, b] = [...this._ptrs.values()];
+        pinchD = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        pinchR = this.camRadius;
+        this.dragMoved = true;
+      }
     });
 
     window.addEventListener('pointermove', e => {
+      if (this._ptrs.has(e.pointerId)) this._ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this._ptrs.size >= 2) {
+        const [a, b] = [...this._ptrs.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        this.camRadius = Math.max(8.5, Math.min(44, pinchR * pinchD / d));
+        return;
+      }
       if (this.isDragging) {
         const dx = e.clientX - this.prevMouse.x;
         const dy = e.clientY - this.prevMouse.y;
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.dragMoved = true;
-        this.camTheta -= dx * 0.0065;
-        this.camPhi = Math.max(0.28, Math.min(1.42, this.camPhi - dy * 0.0065));
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (moved > (e.pointerType === 'mouse' ? 4 : 12)) this.dragMoved = true;
+        if (this.dragMoved) {
+          this.camTheta -= dx * 0.0065;
+          this.camPhi = Math.max(0.28, Math.min(1.42, this.camPhi - dy * 0.0065));
+        }
         this.prevMouse = { x: e.clientX, y: e.clientY };
-      } else if (this.mode === 'hub') {
+      } else if (this.mode === 'hub' && e.pointerType === 'mouse') {
         this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
         this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
         this.raycaster.setFromCamera(this.mouse, this.camera);
@@ -5193,8 +5262,18 @@ const World3D = {
       }
     });
 
+    const endPtr = e => {
+      this._ptrs.delete(e.pointerId);
+      if (this._ptrs.size === 0) this.isDragging = false;
+      else if (this._ptrs.size === 1) {
+        const p = [...this._ptrs.values()][0];
+        this.prevMouse = { x: p.x, y: p.y };
+        this.dragMoved = true;
+      }
+    };
+
     window.addEventListener('pointerup', e => {
-      if (this.isDragging && !this.dragMoved && this.mode === 'hub') {
+      if (this.isDragging && !this.dragMoved && this._ptrs.size === 1 && this.mode === 'hub') {
         this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
         this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
         this.raycaster.setFromCamera(this.mouse, this.camera);
@@ -5208,8 +5287,9 @@ const World3D = {
           }
         }
       }
-      this.isDragging = false;
+      endPtr(e);
     });
+    window.addEventListener('pointercancel', endPtr);
 
     dom.addEventListener('wheel', e => {
       e.preventDefault();
@@ -5227,6 +5307,19 @@ const World3D = {
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    // Si la tablet va justa, baja la resolución poco a poco para mantener la fluidez
+    const nowMs = performance.now();
+    if (this._lastMs) {
+      this._avgMs = (this._avgMs || 16.7) * 0.94 + (nowMs - this._lastMs) * 0.06;
+      this._slow = this._avgMs > 27 ? (this._slow || 0) + 1 : 0;
+      if (this._slow > 45 && this._pr > 1) {
+        this._pr = Math.max(1, this._pr - 0.25);
+        this.renderer.setPixelRatio(this._pr);
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this._slow = 0; this._avgMs = 16.7;
+      }
+    }
+    this._lastMs = nowMs;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.getElapsedTime();
 
@@ -5356,6 +5449,13 @@ const World3D = {
         this.activePatient.position.y = 0.02 + Math.max(0, compCycle) * 0.07;
         if (this.activePatient.userData.armL) this.activePatient.userData.armL.rotation.x = -0.95 + compCycle * 0.14;
         if (this.activePatient.userData.armR) this.activePatient.userData.armR.rotation.x = -0.95 + compCycle * 0.14;
+        const a2 = this.cprAssist;
+        if (a2) {
+          const c2 = Math.sin(t * 11.5 + Math.PI);
+          a2.position.y = 0.02 + Math.max(0, c2) * 0.05;
+          if (a2.userData.armL) a2.userData.armL.rotation.x = -0.95 + c2 * 0.14;
+          if (a2.userData.armR) a2.userData.armR.rotation.x = -0.95 + c2 * 0.14;
+        }
       } else if (this.activePatient) {
         if (this.reactionState === 'celebrate') {
           this.activePatient.position.y = 0.02 + Math.abs(Math.sin(t * 9)) * 0.28;
@@ -5561,6 +5661,7 @@ function startSession(forcedZone = null) {
 }
 
 function loadCase() {
+  gameState.quip = '';
   clearInterval(gameState.timerId);
   document.body.classList.remove('peek');
   gameState.answered = false;
@@ -5636,17 +5737,18 @@ function handleAnswer(optIdx) {
     }
   }
 
-  if (isOk) {
-    SoundFX.sfxCorrect();
-    World3D.triggerReaction(true);
-  } else {
-    SoundFX.sfxWrong();
-    World3D.triggerReaction(false, null, optIdx === -1);
-  }
-  // Se pliega el panel unos segundos para ver la reacción de los muñecos
-  document.body.classList.add('peek');
-  clearTimeout(window._peekT);
-  window._peekT = setTimeout(() => document.body.classList.remove('peek'), 2600);
+  // La solución, el porqué y la reacción de House salen a la vez
+  gameState.quip = World3D.quipFor(isOk, optIdx === -1);
+  render();
+  requestAnimationFrame(() => {
+    if (isOk) {
+      SoundFX.sfxCorrect();
+      World3D.triggerReaction(true);
+    } else {
+      SoundFX.sfxWrong();
+      World3D.triggerReaction(false, null, optIdx === -1);
+    }
+  });
 
   if (gameState.lobbyMode === 'live' && gameState.isHost && gameState.roomCode) {
     window.CloudSync.syncHostState(gameState.roomCode, {
@@ -5655,8 +5757,6 @@ function handleAnswer(optIdx) {
       players: gameState.players
     });
   }
-
-  render();
 }
 
 function nextQuestion() {
@@ -5993,6 +6093,7 @@ function renderQuiz(app) {
           <div class="feedback-box ${gameState.chosenIdx === current.correctIdx ? 'ok' : 'ko'}">
             <div style="font-size:0.82rem;font-weight:700;line-height:1.4;flex:1;">
               ${gameState.chosenIdx === current.correctIdx ? '✅ ¡Diagnóstico correcto!' : '❌ Revisión clínica:'} ${current.feedback}
+              ${gameState.quip ? `<div style="margin-top:5px;font-weight:600;opacity:.92;">🗣️ House: ${gameState.quip}</div>` : ''}
             </div>
             <button type="button" class="btn-next" style="width:auto;padding:9px 16px;" onclick="nextQuestion()">
               ${gameState.qIndex + 1 < gameState.cases.length ? 'Siguiente Caso ➡️' : '🏆 Ver Podio'}
