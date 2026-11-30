@@ -1,5 +1,5 @@
 // Caché para uso sin internet (solo si la app se sirve por http/https, p. ej. GitHub Pages)
-const V = 'turno-radiaciones-v1';
+const V = 'turno-radiaciones-v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(['./', 'three.min.js'].map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });

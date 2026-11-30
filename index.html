@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2c5a56">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1107,24 +1107,73 @@
   #splash h1{margin:4px 0 0;font-size:1.9rem}#splash p{margin:0;opacity:.85}
   #splash button{margin-top:10px;font:inherit;font-weight:700;font-size:1.1rem;padding:14px 34px;border-radius:14px;border:0;background:#fff;color:#1c4340;cursor:pointer}
   #splash small{max-width:380px;color:#ffd9a0}
+
+  /* ===== Mejoras: móvil, transparencia y gags ===== */
+  :root { --bg-glass: rgba(248, 250, 252, 0.48); }
+  body.dark-mode { --bg-glass: rgba(15, 23, 42, 0.48); }
+  .glass-box, .dialogue-card, .summary-card, .player-pill, .metric-chip, .brand-pill, .controls-pill, .hub-pin {
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+  .speaker-bubble { background: rgba(255,255,255,0.40); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .opt-btn { background: rgba(255,255,255,0.40); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .feedback-box { background: rgba(241,245,249,0.50); }
+  .opt-btn.correct { background: rgba(16,185,129,0.30); }
+  .opt-btn.wrong { background: rgba(239,68,68,0.28); }
+  body.dark-mode .speaker-bubble, body.dark-mode .opt-btn { background: rgba(30,41,59,0.42); }
+  body.dark-mode .feedback-box { background: rgba(15,23,42,0.50); }
+  .case-text, .opt-btn, .turn-banner, .speaker-name { text-shadow: 0 0 6px rgba(255,255,255,0.55); }
+  body.dark-mode .case-text, body.dark-mode .opt-btn, body.dark-mode .turn-banner, body.dark-mode .speaker-name { text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+
+  #ui-layer {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  @media (max-width: 768px) and (orientation: portrait) {
+    .dialogue-card { max-height: 46dvh; padding: 8px 10px; }
+    .speaker-bubble { padding: 6px 8px; margin-bottom: 5px; }
+    .case-text { font-size: 0.78rem; line-height: 1.28; max-height: 15dvh; }
+    .options-grid { gap: 5px; }
+    .opt-btn { padding: 7px 9px; min-height: 40px; font-size: 0.74rem; align-items: center; }
+    .feedback-box { margin-top: 6px; padding: 8px 10px; }
+    .game-shell { gap: 6px; }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    .dialogue-card { max-height: 62dvh; }
+  }
+  body.peek .speaker-bubble, body.peek .options-grid, body.peek .feedback-box > div:first-child { display: none; }
+  body.peek .dialogue-card { padding-top: 6px; padding-bottom: 6px; }
+  .peek-btn { cursor: pointer; font-family: inherit; color: inherit; }
+
+  #gag-layer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+  .gag-bubble {
+    position: absolute; transform: translate(-50%, -100%);
+    background: #fff; color: #0f172a; border: 2px solid #0f172a; border-radius: 14px;
+    padding: 5px 10px; font-size: 0.78rem; font-weight: 800; line-height: 1.25;
+    max-width: min(46vw, 250px); text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    animation: gagPop 0.25s ease-out;
+  }
+  .gag-bubble::after {
+    content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -7px;
+    border: 7px solid transparent; border-top-color: #0f172a; border-bottom: 0;
+  }
+  @keyframes gagPop { from { opacity: 0; transform: translate(-50%, -80%) scale(0.6); } to { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+  .confetti { position: absolute; bottom: -8%; font-size: 1.7rem; animation: confUp 2.3s ease-out forwards; }
+  @keyframes confUp { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-100vh) rotate(420deg); opacity: 0; } }
+  .controls-pill { margin-left: auto; }
 </style>
 </head>
 <body>
 
 <div id="canvas-container"></div>
 <div id="pins-layer"></div>
+<div id="gag-layer"></div>
 <div id="toast-msg"></div>
 
 <div id="ui-layer">
   <header class="top-bar">
-    <div class="brand-pill">
-      <div class="brand-icon" id="brand-icon"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f9f98"/><stop offset="1" stop-color="#1c4340"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#gh)"/><circle cx="256" cy="256" r="196" fill="none" stroke="#fff" stroke-width="24"/><path d="M181.0,126.1 L186.7,122.9 L192.6,120.1 L198.6,117.4 L204.7,115.0 L210.9,112.9 L217.2,111.1 L223.5,109.6 L230.0,108.3 L236.4,107.3 L242.9,106.6 L249.5,106.1 L256.0,106.0 L262.5,106.1 L269.1,106.6 L275.6,107.3 L282.0,108.3 L288.5,109.6 L294.8,111.1 L301.1,112.9 L307.3,115.0 L313.4,117.4 L319.4,120.1 L325.3,122.9 L331.0,126.1 L285.0,205.8 L282.8,204.6 L280.5,203.4 L278.2,202.4 L275.8,201.5 L273.4,200.7 L271.0,200.0 L268.6,199.4 L266.1,198.9 L263.6,198.5 L261.1,198.2 L258.5,198.1 L256.0,198.0 L253.5,198.1 L250.9,198.2 L248.4,198.5 L245.9,198.9 L243.4,199.4 L241.0,200.0 L238.6,200.7 L236.2,201.5 L233.8,202.4 L231.5,203.4 L229.2,204.6 L227.0,205.8Z M406.0,256.0 L405.9,262.5 L405.4,269.1 L404.7,275.6 L403.7,282.0 L402.4,288.5 L400.9,294.8 L399.1,301.1 L397.0,307.3 L394.6,313.4 L391.9,319.4 L389.1,325.3 L385.9,331.0 L382.5,336.6 L378.9,342.0 L375.0,347.3 L370.9,352.4 L366.6,357.3 L362.1,362.1 L357.3,366.6 L352.4,370.9 L347.3,375.0 L342.0,378.9 L336.6,382.5 L331.0,385.9 L285.0,306.2 L287.2,304.9 L289.3,303.5 L291.3,302.0 L293.3,300.4 L295.2,298.8 L297.0,297.0 L298.8,295.2 L300.4,293.3 L302.0,291.3 L303.5,289.3 L304.9,287.2 L306.2,285.0 L307.4,282.8 L308.6,280.5 L309.6,278.2 L310.5,275.8 L311.3,273.4 L312.0,271.0 L312.6,268.6 L313.1,266.1 L313.5,263.6 L313.8,261.1 L313.9,258.5 L314.0,256.0Z M181.0,385.9 L175.4,382.5 L170.0,378.9 L164.7,375.0 L159.6,370.9 L154.7,366.6 L149.9,362.1 L145.4,357.3 L141.1,352.4 L137.0,347.3 L133.1,342.0 L129.5,336.6 L126.1,331.0 L122.9,325.3 L120.1,319.4 L117.4,313.4 L115.0,307.3 L112.9,301.1 L111.1,294.8 L109.6,288.5 L108.3,282.0 L107.3,275.6 L106.6,269.1 L106.1,262.5 L106.0,256.0 L198.0,256.0 L198.1,258.5 L198.2,261.1 L198.5,263.6 L198.9,266.1 L199.4,268.6 L200.0,271.0 L200.7,273.4 L201.5,275.8 L202.4,278.2 L203.4,280.5 L204.6,282.8 L205.8,285.0 L207.1,287.2 L208.5,289.3 L210.0,291.3 L211.6,293.3 L213.2,295.2 L215.0,297.0 L216.8,298.8 L218.7,300.4 L220.7,302.0 L222.7,303.5 L224.8,304.9 L227.0,306.2Z" fill="#b7ece4"/><circle cx="256" cy="256" r="34" fill="#fff"/></svg></div>
-      <div>
-        <div class="brand-title" id="top-title">Turno en Radiaciones</div>
-        <div class="brand-sub" id="top-subtitle">Complejo Hospitalario · Haz clic en una sala o usa el menú</div>
-      </div>
-    </div>
-
     <div class="controls-pill">
       <button class="icon-btn active" id="btn-audio" onclick="toggleAudio()">🔊 Música ON</button>
       <button class="icon-btn" onclick="resetCam()">🎥 Centrar 3D</button>
@@ -3362,11 +3411,13 @@ const SoundFX = {
     this.tone(523.25, 0.12, 'triangle', 0.045, 0);
     this.tone(659.25, 0.14, 'triangle', 0.045, 0.09);
     this.tone(783.99, 0.24, 'triangle', 0.052, 0.18);
+    for (let i = 0; i < 22; i++) this.softSnare(0.25 + Math.random() * 1.1, 0.014); // aplausos
   },
 
   sfxWrong() {
-    this.tone(246.94, 0.18, 'triangle', 0.04, 0);
-    this.tone(196.00, 0.28, 'triangle', 0.04, 0.14);
+    // Trombón triste: "wah wah wah waaah"
+    [[233.08, 0, 0.3], [220, 0.32, 0.3], [207.65, 0.64, 0.3], [196, 0.96, 0.7]].forEach(([f, d, l]) => this.tone(f, l, 'sawtooth', 0.03, d));
+    this.tone(190, 0.6, 'sawtooth', 0.02, 1.0);
   },
 
   speakWiiSims(speaker = '', len = 60) {
@@ -3421,71 +3472,211 @@ const SoundFX = {
     }
   },
 
+  // Groove trip-hop a ~77 BPM al estilo de la intro de House (Cm - Bb - Ab - G)
+  noiseHit(dur, ftype, freq, gainVal, delay = 0, q = 1) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const t = this.ctx.currentTime + delay;
+    const n = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = ftype; f.frequency.value = freq; f.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.value = gainVal;
+    src.connect(f); f.connect(g); g.connect(this.masterGain);
+    src.start(t);
+  },
+
+  hat(delay, gainVal) { this.noiseHit(0.05, 'highpass', 7500, gainVal, delay); },
+
+  snareLazy(delay, gainVal) {
+    this.noiseHit(0.24, 'bandpass', 1900, gainVal, delay, 0.8);
+    this.tone(190, 0.12, 'triangle', gainVal * 2.2, delay);
+  },
+
+  ensureEcho() {
+    if (this.echoSend || !this.ctx) return;
+    const echo = this.ctx.createDelay(1.0);
+    echo.delayTime.value = 0.39; // corchea con puntillo a 77 BPM
+    const fb = this.ctx.createGain(); fb.gain.value = 0.34;
+    const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    echo.connect(lp); lp.connect(fb); fb.connect(echo); lp.connect(this.masterGain);
+    this.echoSend = this.ctx.createGain(); this.echoSend.gain.value = 0.45;
+    this.echoSend.connect(echo);
+  },
+
+  harpsi(freq, dur = 0.5, gainVal = 0.03, delay = 0) {
+    if (!this.enabled || !this.ctx || !this.masterGain || freq <= 0) return;
+    this.ensureEcho();
+    const t = this.ctx.currentTime + delay;
+    const g = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(Math.min(9000, freq * 9), t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 1.6), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    f.connect(g); g.connect(this.masterGain);
+    if (this.echoSend) g.connect(this.echoSend);
+    [['sawtooth', 1, 1], ['square', 2, 0.35], ['triangle', 0.5, 0.5]].forEach(([type, mult, lvl]) => {
+      const o = this.ctx.createOscillator();
+      const og = this.ctx.createGain();
+      og.gain.value = lvl;
+      o.type = type; o.frequency.value = freq * mult;
+      o.connect(og); og.connect(f);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  },
+
+  pad(freq, dur, gainVal, attack = 0.7) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const f = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = freq;
+    f.type = 'lowpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + attack);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(this.masterGain);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+
+  lead(freq, dur, gainVal, delay = 0) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    this.ensureEcho();
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    const vib = this.ctx.createOscillator();
+    const vg = this.ctx.createGain();
+    const f = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    vib.frequency.value = 5.0; vg.gain.value = freq * 0.003;
+    vib.connect(vg); vg.connect(o.frequency);
+    f.type = 'lowpass'; f.frequency.value = 1500;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + 0.06);
+    g.gain.setValueAtTime(gainVal * 0.8, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(this.masterGain);
+    if (this.echoSend) g.connect(this.echoSend);
+    o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+  },
+
+  tick(gainVal) { this.noiseHit(0.02, 'bandpass', 4200, gainVal, 0, 8); },
+  rim(delay, gainVal) { this.noiseHit(0.05, 'bandpass', 2400, gainVal, delay, 3); this.tone(900, 0.04, 'triangle', gainVal * 0.8, delay); },
+
   startLoop() {
     if (this.timer) clearTimeout(this.timer);
+    const BASE = 194; // 1 corchea a negra = 155
     const loop = () => {
       if (this.enabled && this.ctx && this.ctx.state === 'running') {
         this.playMusicStep();
       }
-      let interval = 255;
+      let interval = BASE;
       if (this.mode === 'quiz' && typeof gameState !== 'undefined' && gameState && !gameState.answered && !gameState.noTimer) {
         const maxT = gameState.maxTime || 30;
         const ratio = Math.max(0, Math.min(1, gameState.timeLeft / maxT));
-        interval = Math.round(150 + ratio * 105);
-      } else {
-        interval = 255;
+        interval = Math.round(BASE * (0.78 + ratio * 0.22));
       }
       this.timer = setTimeout(loop, interval);
     };
     loop();
   },
 
+  // "House MD. European Intro (HD)": negra = 155, 4/4. 19 compases; en bucle se repite del 5 al 19 (sin la intro).
+  piano(f, dur, g) { this.tone(f, dur, 'triangle', g); this.tone(f * 2, dur * 0.5, 'sine', g * 0.3); },
+
+  getScore() {
+    if (this._sc) return this._sc;
+    const e8 = arr => arr.map((m, i) => [i, [m], 1]);
+    const C = [60, 64, 67], CmEb = [39, 58, 63, 67], Bbm9 = [46, 62, 65, 69, 72], Gm7 = [43, 58, 62, 65], C13 = [36, 60, 64, 67, 71], C11G = [43, 60, 65, 67, 70];
+    this._sc = {
+      // guitarra eléctrica (índice = compás-1): [paso de corchea, notas, duración en corcheas]
+      G: {
+        0: [[6, [67], 8]], 1: [[6, [72], 18]],
+        4: [[0, [72], 2], [4, [72], 2], [6, [67], 6]], 5: [[4, [72], 2], [6, [72], 2]],
+        6: [[0, [72], 4], [4, [72], 2]], 7: [[4, [72], 4]],
+        8: [[0, [72], 2], [4, [72], 2], [6, [67], 5]],
+        9: [[3, [60], 1], [4, [65, 72], 1], [5, [67, 72], 1], [6, [72], 2]],
+        10: [[0, [72], 2], [4, [65, 72], 1], [5, [67, 72], 1], [6, [70], 1], [7, [72], 1]],
+        11: [[0, [65, 70], 1], [1, [67, 70], 1], [2, [70], 1], [3, [72], 1], [4, [65, 72], 1], [5, [67, 72], 1], [6, [70], 1], [7, [72], 1]],
+        12: [[0, [72], 2], [4, [72], 2], [6, [67], 1], [7, [67], 1]],
+        13: [[0, [70], 1], [1, [70], 1], [2, [70], 1], [3, [70], 1], [4, [72], 2], [6, [72], 1], [7, [65], 1]],
+        14: e8([72, 72, 67, 65, 72, 70, 67, 65]), 15: e8([70, 70, 70, 65, 72, 70, 67, 65]),
+        16: e8([72, 70, 67, 65, 72, 70, 67, 65]),
+        17: e8([70, 70, 70, 65]).concat([[4, [72], 2], [6, [72], 2]])
+      },
+      // cuerdas
+      S: {
+        2: [[4, [79, 84], 12]], 12: [[7, [67], 1]], 13: [[0, [70], 4], [4, [67, 72], 4]],
+        14: [[0, [72], 4], [4, [72], 4]], 15: [[0, [70], 4], [4, [72], 4]],
+        16: e8([72, 72, 67, 65, 72, 72, 67, 65]),
+        17: e8([70, 70, 67, 65]).concat([[4, [67, 72], 4]]),
+        18: [[0, [72], 4], [4, [72], 2], [7, [70], 1]]
+      },
+      // sintetizador
+      Y: { 0: [[0, [60, 64, 72, 76], 32]], 5: [[0, [70], 4], [4, [67], 4]], 7: [[0, [70], 4]], 9: [[0, [70], 4], [4, [67], 4]] },
+      // bajo (G1=31, F1=29, D1=26, Eb1=27, Bb1=34, C1=24)
+      B: {
+        4: [[0, [31], 6], [6, [29], 1], [7, [31], 5]], 5: [[4, [29], 1], [5, [26], 3]],
+        6: [[0, [27], 11]], 7: [[3, [34], 2], [5, [27], 3]],
+        8: [[0, [34], 8]], 9: [[0, [34], 8]],
+        10: [[0, [31], 8]], 11: [[0, [31], 4], [4, [26], 1], [5, [29], 1], [6, [31], 2]],
+        12: [[0, [24], 6], [7, [24], 9]],
+        14: [[0, [27], 12]], 15: [[4, [34], 1], [5, [27], 3]],
+        16: [[0, [34], 8]], 17: [[0, [34], 8]], 18: [[0, [31], 8]]
+      },
+      // piano: acorde en el paso 0, duración en corcheas
+      P: { 0: [C, 32], 4: [C, 12], 6: [CmEb, 14], 8: [Bbm9, 14], 10: [Gm7, 14], 12: [C13, 14], 14: [CmEb, 14], 16: [Bbm9, 14], 18: [C11G, 8] }
+    };
+    return this._sc;
+  },
+
   playMusicStep() {
     const s = this.step++;
-    let pitchFactor = 1.0;
-    let volScale = 1.0;
+    let pf = 1.0, vs = 1.0;
     if (this.mode === 'quiz') {
-      volScale = 0.74;
+      vs = 0.85;
       if (typeof gameState !== 'undefined' && gameState && !gameState.answered && !gameState.noTimer) {
         const maxT = gameState.maxTime || 30;
-        const urgency = 1 - Math.max(0, Math.min(1, gameState.timeLeft / maxT));
-        pitchFactor = 1 + urgency * 0.122;
+        pf = 1 + (1 - Math.max(0, Math.min(1, gameState.timeLeft / maxT))) * 0.05;
       }
-    } else if (this.mode === 'victory') {
-      volScale = 0.92;
-      pitchFactor = 1.06;
-    }
+    } else if (this.mode === 'victory') { vs = 0.95; pf = 1.05; }
 
-    const bars = [
-      { bass: [65.41, 130.81], pad: [311.13, 392.00], mel: [523.25, 0, 523.25, 392.00, 466.16, 0, 523.25, 0] },
-      { bass: [58.27, 116.54], pad: [293.66, 392.00], mel: [523.25, 0, 523.25, 0, 466.16, 0, 523.25, 622.25] },
-      { bass: [51.91, 103.83], pad: [261.63, 311.13], mel: [523.25, 0, 523.25, 0, 466.16, 0, 523.25, 0] },
-      { bass: [49.00, 98.00], pad: [246.94, 293.66], mel: [523.25, 0, 523.25, 392.00, 466.16, 523.25, 587.33, 622.25] },
-      { bass: [65.41, 130.81], pad: [311.13, 392.00], mel: [523.25, 0, 523.25, 392.00, 466.16, 0, 523.25, 0] },
-      { bass: [58.27, 116.54], pad: [293.66, 392.00], mel: [523.25, 0, 523.25, 0, 466.16, 0, 523.25, 622.25] },
-      { bass: [51.91, 103.83], pad: [261.63, 311.13], mel: [523.25, 0, 523.25, 0, 622.25, 587.33, 523.25, 466.16] },
-      { bass: [49.00, 98.00], pad: [246.94, 293.66], mel: [523.25, 466.16, 523.25, 392.00, 466.16, 587.33, 523.25, 466.16] }
-    ];
+    const raw = Math.floor(s / 8);
+    const bi = raw >= 19 ? 4 + ((raw - 4) % 15) : raw; // tras el compás 19 vuelve al 5
+    const st = s % 8;
+    const sw = (st % 2) ? 0.03 : 0;
+    const E = 0.194;
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12) * pf;
+    const sc = this.getScore();
+    const play = (tbl, fn) => {
+      const l = tbl[bi];
+      if (!l) return;
+      l.forEach(([step, notes, dur]) => { if (step === st) notes.forEach(m => fn(hz(m), dur * E, sw)); });
+    };
 
-    const barIdx = Math.floor(s / 8) % bars.length;
-    const bar = bars[barIdx];
-    const stepInBar = s % 8;
+    play(sc.G, (f, d, w) => this.lead(f, Math.max(0.2, d * 0.95), 0.017 * vs, w));
+    play(sc.S, (f, d) => this.pad(f, Math.max(0.3, d), 0.007 * vs, 0.12));
+    play(sc.Y, (f, d) => this.tone(f, d, 'triangle', 0.01 * vs));
+    play(sc.B, (f, d, w) => { this.tone(f, d, 'sine', 0.08 * vs, w); this.tone(f * 2, d, 'triangle', 0.022 * vs, w); });
+    if (st === 0 && sc.P[bi]) sc.P[bi][0].forEach(m => this.piano(hz(m), sc.P[bi][1] * E, 0.012 * vs));
 
-    if (stepInBar === 0) {
-      this.tone(bar.bass[0] * pitchFactor, 2.0, 'sine', 0.056 * volScale);
-      this.tone(bar.bass[1] * pitchFactor, 2.0, 'triangle', 0.024 * volScale);
-      bar.pad.forEach(mFreq => this.tone(mFreq * pitchFactor, 2.0, 'sine', 0.016 * volScale));
-    }
-
-    if (stepInBar % 2 === 0) {
-      this.softSnare(0, 0.008 * volScale);
-    }
-    if (stepInBar === 0) this.kickHeartbeat(0, 0.048 * volScale);
-    if (stepInBar === 4) this.kickHeartbeat(0, 0.032 * volScale);
-
-    const note = bar.mel[stepInBar];
-    if (note > 0) {
-      this.harpsiLead(note * pitchFactor, 0.38, 0.028 * volScale);
+    // Batería (compases impares: patrón A, pares: patrón B; el 19 no lleva)
+    if (bi < 18) {
+      const A = bi % 2 === 0;
+      const hat = bi <= 3 ? (A ? st % 2 === 0 : st <= 6) : (bi === 4 ? (st < 4 ? st % 2 === 0 : true) : true);
+      if (hat) this.hat(sw, (st % 2 === 0 ? 0.0045 : 0.003) * vs);
+      const kicks = A ? [0, 3] : (bi <= 3 ? [3, 5, 7] : [3, 5, 6, 7]);
+      if (kicks.includes(st)) this.kickHeartbeat(sw, (st === 0 ? 0.055 : 0.034) * vs);
+      if (st === 4) this.snareLazy(0, 0.014 * vs);
     }
   }
 };
@@ -3510,6 +3701,11 @@ const World3D = {
   houseChar: null,
   isCprScene: false,
   reactionState: 'idle',
+  bubbles: [],
+  gag: null,
+  nextGag: 4,
+  reactT: 0,
+  reactFaint: 0,
   leaveCallback: null,
   camTheta: 0,
   camPhi: 0.92,
@@ -3598,6 +3794,11 @@ const World3D = {
     this.houseChar = null;
     this.isCprScene = false;
     this.reactionState = 'idle';
+    this.gag = null;
+    this.nextGag = 4;
+    (this.bubbles || []).forEach(b => b.el.remove());
+    this.bubbles = [];
+    const gl = $('gag-layer'); if (gl) gl.innerHTML = '';
     this.leaveCallback = null;
     const layer = $('pins-layer');
     if (layer) layer.innerHTML = '';
@@ -3619,6 +3820,11 @@ const World3D = {
       this.camPhi = 1.15;
       this.camRadius = 13.8;
       this.camTarget.set(0.35, -1.42, -1.5);
+      if (window.innerWidth / window.innerHeight < 0.95) {
+        // Móvil vertical: los muñecos quedan en la parte alta, sobre el panel
+        this.camRadius = 14.8;
+        this.camTarget.set(0.2, -3.5, -1.5);
+      }
     } else if (m === 'podium') {
       this.camTheta = 0;
       this.camPhi = 1.14;
@@ -4731,13 +4937,172 @@ const World3D = {
     this.medicsOutside = [med1, med2];
   },
 
-  triggerReaction(isCorrect, onComplete) {
+  triggerReaction(isCorrect, onComplete, timedOut) {
+    this.resetComedyPose();
+    this.gag = null;
     this.reactionState = isCorrect ? 'celebrate' : 'cry';
+    this.reactT = this.clock.getElapsedTime();
+    this.reactFaint = (!isCorrect && Math.random() < 0.5) ? (Math.random() < 0.5 ? 1 : -1) : 0;
     if (this.activePatient && !isCorrect && !this.isCprScene) {
       if (this.activePatient.userData.tearL) this.activePatient.userData.tearL.visible = true;
       if (this.activePatient.userData.tearR) this.activePatient.userData.tearR.visible = true;
     }
     this.leaveCallback = onComplete || null;
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    if (isCorrect) {
+      this.say(this.houseChar, pick(['¡Vaya, no eres tan inútil! 👏', 'Correcto… qué disgusto 😏', '¡Bien! Ya puedo ver mi telenovela 📺', 'Ni yo lo habría hecho mejor. Bueno, sí 😎']), 2600);
+      if (!this.isCprScene) this.say(this.activePatient, pick(['¡Me curo! 🎉', '¡Gracias, doctor! 🙌', '¡Viva! ¡Otra ronda! 🥳']), 2600);
+      this.confetti(['🎉', '⭐', '🎊', '💉', '✨', '🩺']);
+    } else {
+      this.say(this.houseChar, timedOut ? '¿Te has dormido? ¡Es una pregunta, no una siesta! 💤' : pick(['Todos mienten… y tú además te equivocas 🤦', 'Eso ni mi bastón lo diría 🦯', '¿Seguro que has estudiado? 🙄', 'Auch. Eso ha dolido hasta a mí 😬']), 2800);
+      if (!this.isCprScene) this.say(this.activePatient, pick(['Me desmayo… 😵', '¡Mamááá! 😭', 'Creo que me voy a morir (dramático) 🎭']), 2800);
+      this.confetti(['❓', '💧', '😵', '🙈']);
+    }
+  },
+
+  say(char, text, ms) {
+    const layer = $('gag-layer');
+    if (!layer || !char) return;
+    const el = document.createElement('div');
+    el.className = 'gag-bubble';
+    el.textContent = text;
+    layer.appendChild(el);
+    this.bubbles.push({ el, char, until: performance.now() + (ms || 2200) });
+  },
+
+  updateBubbles() {
+    if (!this.bubbles.length) return;
+    const now = performance.now();
+    const w = window.innerWidth, h = window.innerHeight;
+    const v = new THREE.Vector3();
+    this.bubbles = this.bubbles.filter(b => {
+      if (now > b.until || !b.char.parent) { b.el.remove(); return false; }
+      b.char.getWorldPosition(v);
+      v.y += 2.05;
+      v.project(this.camera);
+      const x = (v.x * 0.5 + 0.5) * w;
+      const y = (-v.y * 0.5 + 0.5) * h;
+      b.el.style.left = Math.max(80, Math.min(w - 80, x)) + 'px';
+      b.el.style.top = Math.max(70, y) + 'px';
+      return true;
+    });
+  },
+
+  confetti(list) {
+    const layer = $('gag-layer');
+    if (!layer) return;
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('span');
+      el.className = 'confetti';
+      el.textContent = list[i % list.length];
+      el.style.left = (Math.random() * 94 + 3) + '%';
+      el.style.animationDelay = (Math.random() * 0.5) + 's';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+  },
+
+  resetComedyPose() {
+    const h = this.houseChar, p = this.activePatient;
+    [h, p].forEach(c => {
+      if (!c) return;
+      const u = c.userData;
+      if (u.armL) { u.armL.rotation.x = 0; u.armL.rotation.z = 0; }
+      if (u.armR) { u.armR.rotation.x = 0; u.armR.rotation.z = 0; }
+      if (u.cane) u.cane.rotation.z = 0;
+      c.rotation.x = 0; c.rotation.z = 0;
+      if (u.baseRY !== undefined) c.rotation.y = u.baseRY;
+    });
+  },
+
+  updateRoomComedy(t) {
+    this.updateBubbles();
+    const h = this.houseChar;
+    const p = this.isCprScene ? null : this.activePatient;
+    if (h && h.userData.baseRY === undefined) h.userData.baseRY = h.rotation.y;
+    if (p && p.userData.baseRY === undefined) p.userData.baseRY = p.rotation.y;
+    const hu = h ? h.userData : {};
+
+    // Reacciones a la respuesta
+    if (this.reactionState === 'celebrate' || this.reactionState === 'cry') {
+      const e = t - this.reactT;
+      if (this.reactionState === 'celebrate') {
+        if (h) {
+          h.position.y = 0.02 + Math.abs(Math.sin(t * 8)) * 0.2;
+          if (hu.armL) hu.armL.rotation.z = 2.4;
+          if (hu.armR) hu.armR.rotation.z = -2.4;
+          if (hu.cane) hu.cane.rotation.z = Math.sin(t * 16) * 0.9;
+          h.rotation.y = hu.baseRY + Math.sin(t * 5) * 0.5;
+        }
+        if (p) p.rotation.y = p.userData.baseRY + Math.sin(t * 6) * 0.35;
+      } else {
+        if (h) {
+          if (hu.armR) { hu.armR.rotation.x = -2.6; hu.armR.rotation.z = -0.35; }
+          h.rotation.x = 0.22;
+          h.rotation.y = hu.baseRY + Math.sin(t * 12) * 0.25;
+        }
+        if (p && this.reactFaint) {
+          const k = Math.min(1, Math.max(0, (e - 0.45) / 0.45));
+          p.rotation.z = this.reactFaint * 1.5 * k;
+          p.position.y = 0.02 + (1 - k) * Math.abs(Math.sin(t * 10)) * 0.05;
+          if (p.userData.armL) p.userData.armL.rotation.z = 0.8 * k;
+          if (p.userData.armR) p.userData.armR.rotation.z = -0.8 * k;
+        }
+      }
+      return;
+    }
+
+    // Gags mientras se piensa la respuesta
+    if (!h && !p) return;
+    if (!this.gag) {
+      if (t < this.nextGag) return;
+      const types = [];
+      if (h) types.push('cane', 'watch', 'yawn', 'dance');
+      if (p) types.push('sneeze', 'spin', 'phone');
+      const type = types[Math.floor(Math.random() * types.length)];
+      this.gag = { type, t0: t, dur: { cane: 1.8, watch: 2.6, yawn: 2.4, dance: 2.2, sneeze: 2.4, spin: 1.8, phone: 2.8 }[type], said: false };
+      const g = this.gag;
+      if (type === 'cane') this.say(h, 'Toc, toc… ¿Hay alguien en casa? 🦯', 1900);
+      if (type === 'watch') this.say(h, 'Tic-tac… me pierdo mi telenovela 📺', 2600);
+      if (type === 'yawn') this.say(h, 'Esto lo resolvía yo en 5 minutos 🥱', 2400);
+      if (type === 'dance') this.say(h, '♪ Ta-ra-rá-ra-rá… ♪ 🎶', 2200);
+      if (type === 'sneeze') this.say(p, '…ah… ah…', 1300);
+      if (type === 'spin') this.say(p, '¡Qué mareo! 😵‍💫', 1800);
+      if (type === 'phone') this.say(p, 'Perdona, es mi cuñado 📞', 2800);
+      SoundFX.tone(330, 0.1, 'square', 0.018);
+      SoundFX.tone(520, 0.12, 'square', 0.018, 0.09);
+      void g;
+    }
+    const g = this.gag;
+    const k = (t - g.t0) / g.dur;
+    if (k >= 1) {
+      this.resetComedyPose();
+      this.gag = null;
+      this.nextGag = t + 5 + Math.random() * 4;
+      return;
+    }
+    const pu = p ? p.userData : {};
+    switch (g.type) {
+      case 'cane': if (hu.cane) hu.cane.rotation.z = Math.sin(k * 40) * 0.9; break;
+      case 'watch': if (hu.armL) hu.armL.rotation.x = -1.5 * Math.min(1, k * 5); break;
+      case 'yawn': if (hu.armR) hu.armR.rotation.z = -2.6 * Math.sin(Math.PI * k); if (hu.armL) hu.armL.rotation.z = 2.6 * Math.sin(Math.PI * k); break;
+      case 'dance':
+        h.position.y = 0.02 + Math.abs(Math.sin(k * 30)) * 0.12;
+        if (hu.armL) hu.armL.rotation.z = 1.2 + Math.sin(k * 34) * 0.8;
+        if (hu.armR) hu.armR.rotation.z = -1.2 - Math.sin(k * 34) * 0.8;
+        h.rotation.y = hu.baseRY + Math.sin(k * 20) * 0.4;
+        break;
+      case 'sneeze':
+        if (k < 0.5) { p.rotation.x = -0.28 * (k / 0.5); }
+        else {
+          p.rotation.x = 0.55 * Math.max(0, 1 - (k - 0.5) * 3);
+          if (!g.said) { g.said = true; this.say(p, '¡¡ACHÍS!! 🤧', 1500); SoundFX.tone(900, 0.12, 'sawtooth', 0.03); if (h) this.say(h, '¿Eso es contagioso? 😒', 2000); }
+        }
+        if (h && k > 0.5) h.rotation.y = hu.baseRY - Math.min(0.5, (k - 0.5) * 2);
+        break;
+      case 'spin': p.rotation.y = pu.baseRY + k * Math.PI * 2; break;
+      case 'phone': if (pu.armR) pu.armR.rotation.x = -1.9 * Math.min(1, k * 6); p.rotation.z = Math.sin(k * 14) * 0.04; break;
+    }
   },
 
   buildPodium(sortedPlayers) {
@@ -5001,6 +5366,7 @@ const World3D = {
       if (this.houseChar) {
         this.houseChar.position.y = 0.02 + Math.sin(t * 2.2 + 1) * 0.02;
       }
+      this.updateRoomComedy(t);
     }
 
     if (this.mode === 'podium') {
@@ -5192,6 +5558,7 @@ function startSession(forcedZone = null) {
 
 function loadCase() {
   clearInterval(gameState.timerId);
+  document.body.classList.remove('peek');
   gameState.answered = false;
   gameState.chosenIdx = -1;
   gameState.timeLeft = gameState.maxTime;
@@ -5242,6 +5609,8 @@ function updateTimerDom() {
   }
 }
 
+function togglePeek() { document.body.classList.toggle('peek'); }
+
 function handleAnswer(optIdx) {
   if (gameState.answered) return;
   gameState.answered = true;
@@ -5268,8 +5637,12 @@ function handleAnswer(optIdx) {
     World3D.triggerReaction(true);
   } else {
     SoundFX.sfxWrong();
-    World3D.triggerReaction(false);
+    World3D.triggerReaction(false, null, optIdx === -1);
   }
+  // Se pliega el panel unos segundos para ver la reacción de los muñecos
+  document.body.classList.add('peek');
+  clearTimeout(window._peekT);
+  window._peekT = setTimeout(() => document.body.classList.remove('peek'), 2600);
 
   if (gameState.lobbyMode === 'live' && gameState.isHost && gameState.roomCode) {
     window.CloudSync.syncHostState(gameState.roomCode, {
@@ -5569,6 +5942,7 @@ function renderQuiz(app) {
         </div>
 
         <div class="metrics-row">
+          <button type="button" class="metric-chip peek-btn" onclick="togglePeek()" aria-label="Ver la escena">👁️</button>
           ${gameState.lobbyMode === 'live' ? `<div class="metric-chip">📱 Sala <strong>${gameState.roomCode}</strong></div>` : ''}
           <div class="metric-chip">📋 Caso ${gameState.qIndex + 1}/${gameState.cases.length}</div>
           ${!gameState.noTimer ? `<div class="metric-chip timer-pill ${gameState.timeLeft <= 8 ? 'danger' : ''}" id="timer-text">⏱️ ${gameState.timeLeft}s</div>` : ''}
